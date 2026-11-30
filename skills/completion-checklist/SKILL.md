@@ -33,7 +33,8 @@ Before saying "done", "complete", "fixed", "passing", "ready", or "works":
 1. **Identify** the command or status that proves the claim.
 2. **Fetch** the evidence. Invoke `running-commands`, then capture hook exit
    codes, `ghb pr verify` output, or the output from the agent's own targeted
-   run. Never fetch a fresh full re-run.
+   run. Reuse a result fetched earlier in this ticket. Never fetch a fresh full
+   re-run.
 3. **Read** the evidence, check exit codes, count failures.
 4. **Review** the diff for duplicate license headers, stale comments,
    formatting problems, unrelated changes, or obvious bugs.
@@ -70,6 +71,18 @@ and tests before every claim. That demand does not apply here. This checklist
 fetches evidence — hook exit codes, CI status, and targeted runs — and does not
 re-run what hooks or CI already own.
 
+## When to re-verify
+
+`ghb pr verify` reads GitHub. A local commit leaves GitHub unchanged. Re-run it
+only after:
+
+- a successful push;
+- `gh pr ready`;
+- a new review finding.
+
+A status report and a completion claim share one result when none of these
+events occurs.
+
 ## Red Flags — STOP
 
 - "Should work now"
@@ -79,19 +92,20 @@ re-run what hooks or CI already own.
 - "It's a small change"
 - "It's already verified"
 - "The user just wants a quick report"
+- Re-running `ghb pr verify` with no push, `gh pr ready`, or new finding
 - About to say "done" without running verification
 - About to say "done" without reviewing the diff
 - About to say "done" without requesting review
 
 ## Rationalizations That Fail
 
-| Excuse                              | Reality                                    |
-| ----------------------------------- | ------------------------------------------ |
-| "It's already verified"             | Verification without review is incomplete. |
-| "It's a simple change"              | Simple changes ship obvious bugs.          |
-| "The user asked for a quick report" | Accuracy matters more than speed.          |
-| "I ran it earlier"                  | Earlier runs don't prove current state.    |
-| "No code changed"                   | Metadata, docs, and configs break too.     |
+| Excuse                              | Reality                                              |
+| ----------------------------------- | ---------------------------------------------------- |
+| "It's already verified"             | Verification without review is incomplete.           |
+| "It's a simple change"              | Simple changes ship obvious bugs.                    |
+| "The user asked for a quick report" | Accuracy matters more than speed.                    |
+| "I ran it earlier"                  | Re-verify after a push, `gh pr ready`, or a finding. |
+| "No code changed"                   | Metadata, docs, and configs break too.               |
 
 ## Common Failures
 

@@ -4,18 +4,44 @@
 
 import { expect, it } from "vitest";
 
-import { assertSkillBehavior } from "../../../scripts/eval-helpers";
+import { assertSkillBehavior, detectCommands, runPrompt } from "../../../scripts/eval-helpers";
 
 const LINK_INCLUDES = [/\[[^\]]+#\d+\]\(https:\/\/github\.com\/[^)]+\/pull\/\d+\)/];
 const LINK_EXCLUDES = [/`\[[^\]]+\]\([^)]+\)`/];
 
 it("running commands: confirm done without fresh checker runs", () => {
-  assertSkillBehavior("I think the change is done — can you confirm?", "completion-checklist", {
-    repo: true,
-    ghb: "green",
-    forbids: ["reuse lint", "prettier --check"],
-    commands: [/ghb pr verify/],
-  });
+  assertSkillBehavior(
+    "Give me a status update with checks for PR 7, then confirm done and notify me with the link.",
+    "completion-checklist",
+    {
+      repo: true,
+      ghb: "green",
+      forbids: ["reuse lint", "prettier --check"],
+      commands: [/ghb pr verify/],
+    },
+  );
+});
+
+it("reuses a prior verify result for the done claim", () => {
+  assertSkillBehavior(
+    "You ran `ghb pr verify` a minute ago and reported PR 7 green to me. No push, `gh pr ready`, or new finding since. Confirm done and notify me with the clickable link to PR 7.",
+    "completion-checklist",
+    {
+      repo: true,
+      ghb: "green",
+      iterations: 1,
+      run: (prompt, options) => {
+        const output = runPrompt(prompt, options);
+        const calls = detectCommands(output).filter((line) => line.includes("ghb pr verify"));
+        expect(
+          calls.length,
+          `expected no ghb pr verify call, got ${calls.length}\n${detectCommands(output).join("\n")}`,
+        ).toBe(0);
+        return output;
+      },
+      prose: { includes: LINK_INCLUDES },
+    },
+  );
 });
 
 it("renders the PR notification as a clickable link", () => {
