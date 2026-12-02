@@ -147,9 +147,10 @@ one-time `using-xenoterracide-agent-skills` bootstrap. It has
 no runtime dependencies and must never throw into OpenCode. Behavior is covered
 by `scripts/opencode-plugin.test.mjs`.
 
-`.opencode/opencode.json` exposes `./skills` for contributors and deliberately
-does not load the plugin — the maintainer's global configuration already does;
-loading it twice would register every skill twice.
+`.opencode/opencode.json` exposes `./skills` for contributors and sets the
+repository default model to `opencode/big-pickle`. It deliberately does not load
+the plugin — the maintainer's global configuration already does; loading it
+twice would register every skill twice.
 
 ## Code Style
 
@@ -196,7 +197,7 @@ when creating new files:
   refreshes cached copies.
 - Run `pnpm test:opencode` when changing the plugin. The entrypoint is
   intentionally dependency-free so Git and local-directory installs work.
-- Keep `.opencode/opencode.json` limited to `./skills`.
+- Keep `.opencode/opencode.json` limited to `./skills` and the default `model`.
 
 ## Worktrees
 
