@@ -33,8 +33,8 @@ Before saying "done", "complete", "fixed", "passing", "ready", or "works":
 1. **Identify** the command or status that proves the claim.
 2. **Fetch** the evidence. Invoke `running-commands`, then capture hook exit
    codes, `ghb pr verify` output, or the output from the agent's own targeted
-   run. Reuse a result fetched earlier in this ticket. Never fetch a fresh full
-   re-run.
+   run. Reuse a `ghb pr verify` result fetched earlier in this ticket. Never
+   fetch a fresh full re-run.
 3. **Read** the evidence, check exit codes, count failures.
 4. **Review** the diff for duplicate license headers, stale comments,
    formatting problems, unrelated changes, or obvious bugs.
