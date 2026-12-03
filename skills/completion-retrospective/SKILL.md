@@ -59,8 +59,8 @@ ticket just moved to done.
    Count one link per completed ticket.
    Count only outward `Relates` links whose target status is `tracker.statuses.done`.
    Ignore repeat mentions inside one session. Map the distinct count to
-   `1 Low, 2-3 Medium, 4-7 High, 8 or more Highest`. Change priority only when
-   the bucket changes.
+   `1 Lowest, 2 Low, 3 Medium, 4 High, 5 or more Highest`. Change priority
+   only when the bucket changes.
 
    Add the target to the affected keys when its priority bucket changes.
 
@@ -68,7 +68,7 @@ ticket just moved to done.
    Do not create a task, add a link, or change priority.
 
 5. Create a `Task` issue in `tracker.project` for each actionable finding.
-   Parent each `Task` to `tracker.retrospective_epic`. Set priority to Low.
+   Parent each `Task` to `tracker.retrospective_epic`. Set priority to Lowest.
    Use `Cut <named target>: <saving>` as the summary. Set the label to the full
    list containing only `<tracker.labels.project_prefix><repo>`. Confirm the
    issue lands in `tracker.statuses.captured`. Use the `jira-workflow` move rule
