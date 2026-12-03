@@ -55,7 +55,12 @@ ticket just moved to done.
 
    Use the duplicate issue as the repeat target.
 
-   Add the outward `Relates` link when the completed ticket is not already linked.
+   When the duplicate issue has no outward `Relates` link to a completed
+   ticket, keep the repeat as an observation. Do not create a task, add a
+   link, or change priority.
+
+   When it has such a link, add an outward `Relates` link to the completed
+   ticket when absent.
    Count one link per completed ticket.
    Count only outward `Relates` links whose target status is `tracker.statuses.done`.
    Ignore repeat mentions inside one session. Map the distinct count to
@@ -63,9 +68,6 @@ ticket just moved to done.
    only when the bucket changes.
 
    Add the target to the affected keys when its priority bucket changes.
-
-   When no open issue matches the finding, keep the repeat as an observation.
-   Do not create a task, add a link, or change priority.
 
 5. Create a `Task` issue in `tracker.project` for each actionable finding.
    Parent each `Task` to `tracker.retrospective_epic`. Set priority to Lowest.

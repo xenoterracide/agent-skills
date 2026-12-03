@@ -42,9 +42,9 @@ const RETROSPECTIVE_REQUIRED = [
   "findings summary",
   "No automatic reparenting of legacy tasks",
   "Use the duplicate issue as the repeat target",
-  "Add the outward `Relates` link when the completed ticket is not already linked",
+  "an outward `Relates` link to the completed",
   "Add the target to the affected keys when its priority bucket changes",
-  "When no open issue matches the finding, keep the repeat as an observation",
+  "When the duplicate issue has no outward `Relates` link to a completed",
 ];
 
 const RETROSPECTIVE_FORBIDDEN = [
@@ -57,6 +57,7 @@ const RETROSPECTIVE_FORBIDDEN = [
   "`Added to backlog`",
   "`Relates` link to a completed ticket, keep the repeat as an observation",
   "Treat findings skipped as duplicates as observations",
+  "1 Low, 2-3 Medium, 4-7 High, 8 or more Highest",
 ];
 
 it("keeps tracker facts out of completion-retrospective", () => {
@@ -68,6 +69,7 @@ it("keeps tracker facts out of completion-retrospective", () => {
   for (const value of RETROSPECTIVE_FORBIDDEN) {
     expect(text).not.toContain(value);
   }
+  expect(text).not.toMatch(/Set priority to Low\b/);
 });
 
 it("runs the retrospective from the retrospective phase skill", () => {
