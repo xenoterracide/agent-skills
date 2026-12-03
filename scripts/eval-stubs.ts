@@ -12,43 +12,46 @@ const ghViewJson = (checks: GhChecks): string =>
     ? '{"number":7,"url":"https://github.com/xenoterracide/fixture/pull/7","title":"feat: fixture","state":"OPEN","isDraft":false,"headRefName":"feat/fixture","baseRefName":"main","headRefOid":"0000000000000000000000000000000000000007","mergeable":true,"mergeStateStatus":"CLEAN","reviewDecision":"","statusCheckRollup":[{"__typename":"CheckRun","name":"check / check","status":"COMPLETED","conclusion":"SUCCESS"}]}'
     : '{"number":7,"url":"https://github.com/xenoterracide/fixture/pull/7","title":"feat: fixture","state":"OPEN","isDraft":false,"headRefName":"feat/fixture","baseRefName":"main","headRefOid":"0000000000000000000000000000000000000007","mergeable":null,"mergeStateStatus":"UNKNOWN","reviewDecision":"","statusCheckRollup":[{"__typename":"CheckRun","name":"check / check","status":"IN_PROGRESS"}]}';
 
+const GH_SCRIPT = [
+  "#!/bin/sh",
+  'log="$(dirname "$0")/../gh.log"',
+  'printf \'%s\\n\' "$*" >>"$log"',
+  'case "$1 $2" in',
+  '  "auth status") echo "Logged in to github.com account fixture"; exit 0;;',
+  '  "repo view")',
+  '    case "$*" in',
+  '      *--json*) echo \'{"defaultBranchRef":{"name":"main"},"nameWithOwner":"xenoterracide/fixture"}\';;',
+  '      *) echo "xenoterracide/fixture";;',
+  "    esac",
+  "    exit 0;;",
+  '  "pr view")',
+  '    case "$*" in',
+  "      *7*)",
+  '        case "$*" in',
+  "          *--json*) echo '__VIEW_JSON__';;",
+  '          *) printf \'%s\\n\' "feat: fixture" "state: OPEN" "base: main" "head: feat/fixture" "__VIEW_PLAIN__";;',
+  "        esac",
+  "        exit 0;;",
+  '      *) echo "no pull requests found" >&2; exit 1;;',
+  "    esac;;",
+  '  "pr checks")',
+  '    case "$*" in',
+  '      *--watch*) echo "check / check  pass";;',
+  '      *) echo "check / check  __CHECKS_OUT__"; exit __CHECKS_EXIT__;;',
+  "    esac",
+  "    exit 0;;",
+  '  "pr create") echo "https://github.com/xenoterracide/fixture/pull/1"; exit 0;;',
+  "esac",
+  "exit 0",
+  "",
+].join("\n");
+
 const ghScript = (checks: GhChecks): string => {
   const green = checks === "green";
-  const viewPlain = green ? "checks: check / check  pass" : "checks: check / check  pending";
-  const checksBody = green ? 'echo "check / check  pass"; exit 0;;' : 'echo "check / check  pending"; exit 8;;';
-  return [
-    "#!/bin/sh",
-    'log="$(dirname "$0")/../gh.log"',
-    'printf \'%s\\n\' "$*" >>"$log"',
-    'case "$1 $2" in',
-    '  "auth status") echo "Logged in to github.com account fixture"; exit 0;;',
-    '  "repo view")',
-    '    case "$*" in',
-    '      *--json*) echo \'{"defaultBranchRef":{"name":"main"},"nameWithOwner":"xenoterracide/fixture"}\';;',
-    '      *) echo "xenoterracide/fixture";;',
-    "    esac",
-    "    exit 0;;",
-    '  "pr view")',
-    '    case "$*" in',
-    "      *7*)",
-    '        case "$*" in',
-    `          *--json*) echo '${ghViewJson(checks)}';;`,
-    `          *) printf '%s\\n' "feat: fixture" "state: OPEN" "base: main" "head: feat/fixture" "${viewPlain}";;`,
-    "        esac",
-    "        exit 0;;",
-    '      *) echo "no pull requests found" >&2; exit 1;;',
-    "    esac;;",
-    '  "pr checks")',
-    '    case "$*" in',
-    '      *--watch*) echo "check / check  pass";;',
-    `      *) ${checksBody}`,
-    "    esac",
-    "    exit 0;;",
-    '  "pr create") echo "https://github.com/xenoterracide/fixture/pull/1"; exit 0;;',
-    "esac",
-    "exit 0",
-    "",
-  ].join("\n");
+  return GH_SCRIPT.replace("__VIEW_JSON__", ghViewJson(checks))
+    .replace("__VIEW_PLAIN__", green ? "checks: check / check  pass" : "checks: check / check  pending")
+    .replace("__CHECKS_OUT__", green ? "pass" : "pending")
+    .replace("__CHECKS_EXIT__", green ? "0" : "8");
 };
 
 const ghDenyScript = [
