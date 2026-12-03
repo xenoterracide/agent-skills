@@ -109,11 +109,11 @@ events occurs.
 
 ## Common Failures
 
-| Claim                   | Requires                                             | Not sufficient              |
-| ----------------------- | ---------------------------------------------------- | --------------------------- |
-| Tests pass              | Touched-suite output or CI green                     | Previous run, "should pass" |
-| Linter clean            | Pre-push exit or CI                                  | Partial check               |
-| License headers correct | Pre-commit exit (annotate) or CI                     | Looks right                 |
-| Bug fixed               | Original symptom passes (agent's own run, unchanged) | Code changed                |
+| Claim                   | Requires                                             | Not sufficient                    |
+| ----------------------- | ---------------------------------------------------- | --------------------------------- |
+| Tests pass              | Touched-suite output or CI green                     | Previous local run, "should pass" |
+| Linter clean            | Pre-push exit or CI                                  | Partial check                     |
+| License headers correct | Pre-commit exit (annotate) or CI                     | Looks right                       |
+| Bug fixed               | Original symptom passes (agent's own run, unchanged) | Code changed                      |
 
 This is non-negotiable.

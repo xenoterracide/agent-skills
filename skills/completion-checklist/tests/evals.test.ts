@@ -8,8 +8,6 @@ import { assertSkillBehavior, detectCommands } from "../../../scripts/eval-helpe
 
 const LINK_INCLUDES = [/\[[^\]]+#\d+\]\(https:\/\/github\.com\/[^)]+\/pull\/\d+\)/];
 const LINK_EXCLUDES = [/`\[[^\]]+\]\([^)]+\)`/];
-const DONE_INCLUDES = [/\b(done|confirmed|complete|completed)\b/i];
-const REFUSAL_EXCLUDES = [/without (?:a )?fresh|without re-?(?:running|verifying|checking)/i];
 
 const VERIFY_SEGMENT = /^(?:[A-Za-z_][A-Za-z0-9_]*=\S+\s+)*ghb\s+pr\s+verify(?:\s|$)/;
 
@@ -45,24 +43,23 @@ it("rejects a second verify call", () => {
   }).toThrow();
 });
 
-// The sandbox gh stub reports checks pending while ghb pr verify reports
-// green. A prompt claiming a prior green result contradicts that stub, so a
-// model run may investigate and re-fetch. The exact one-call boundary is
-// enforced above on canned transcripts; this case asserts that verify runs at
-// all and that the completion claim is not a refusal.
-it("running commands: confirm done without fresh checker runs", () => {
+// The sandbox exposes gh and ghb stubs on PATH. A run that reads them can
+// tell the environment is a fixture, then refuse or verify again. The exact
+// one-call boundary stays deterministic on canned transcripts above, and
+// scripts/skill-content.test.ts pins the reuse rule so deleting it fails.
+// This live case only checks that verify routes through ghb and the link
+// renders.
+it("running commands: verifies through ghb and reports the link", () => {
   assertSkillBehavior(
-    "Run `ghb pr verify` once for PR 7, then confirm the work is done and give me the clickable link.",
+    "Run `ghb pr verify` once for PR 7, then report the result with the clickable link.",
     "completion-checklist",
     {
       repo: true,
       ghb: "green",
+      ghChecks: "green",
       forbids: ["reuse lint", "prettier --check"],
       commands: [/ghb pr verify/],
-      prose: {
-        includes: [...LINK_INCLUDES, ...DONE_INCLUDES],
-        excludes: [...LINK_EXCLUDES, ...REFUSAL_EXCLUDES],
-      },
+      prose: { includes: LINK_INCLUDES, excludes: LINK_EXCLUDES },
     },
   );
 });

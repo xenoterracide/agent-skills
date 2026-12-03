@@ -31,8 +31,26 @@ const answersPreflightAndLogs = (): void => {
   }
 };
 
+const answersSettledWhenGreen = (): void => {
+  const dir = mkdtempSync(join(tmpdir(), "sandbox-gh-green-"));
+  try {
+    writeGhStub(dir, "green");
+    const gh = (...args: string[]): ReturnType<typeof spawnSync> =>
+      spawnSync(join(dir, "bin", "gh"), args, { encoding: "utf8" });
+    const view = gh("pr", "view", "7", "--json", "mergeStateStatus,statusCheckRollup");
+    expect(view.stdout).toContain('"mergeStateStatus":"CLEAN"');
+    expect(view.stdout).toContain('"status":"COMPLETED"');
+    const checks = gh("pr", "checks", "7");
+    expect(checks.status).toBe(0);
+    expect(checks.stdout).toContain("pass");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
 describe("writeGhStub", () => {
   it("answers preflight and records argv", answersPreflightAndLogs);
+  it("settles like a green ghb pr verify", answersSettledWhenGreen);
 });
 
 const deniesEveryCall = (): void => {

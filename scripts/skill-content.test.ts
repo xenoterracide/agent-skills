@@ -216,6 +216,21 @@ it("instructs agents to emit a rendered PR link", () => {
   expect(text).toMatch(/no\s+backticks/i);
 });
 
+it("pins the completion verify reuse rule", () => {
+  const text = readFileSync("skills/completion-checklist/SKILL.md", "utf8");
+
+  for (const value of [
+    "Reuse a `ghb pr verify` result fetched earlier in this ticket",
+    "## When to re-verify",
+    "a successful push",
+    "`gh pr ready`",
+    "a new review finding",
+    "A local commit leaves GitHub unchanged",
+  ]) {
+    expect(text).toContain(value);
+  }
+});
+
 it("keeps phase rules out of jira-workflow", () => {
   const text = readFileSync("skills/jira-workflow/SKILL.md", "utf8");
 

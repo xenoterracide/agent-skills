@@ -108,6 +108,7 @@ function normalizeBehavior(options: BehaviorOptions): Behavior {
     prose: normalizeProse(options),
     repo: options.repo,
     ghb: options.ghb,
+    ghChecks: options.ghChecks,
   };
 }
 

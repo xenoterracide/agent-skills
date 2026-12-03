@@ -10,6 +10,7 @@ import { join, relative, sep } from "node:path";
 
 import { combineOutput, harnessError } from "./eval-output";
 import { writeGhDenyStub, writeGhStub, writeGhbStub } from "./eval-stubs";
+import type { GhChecks } from "./eval-stubs";
 
 const root = join(import.meta.dirname, "..");
 const skillsDir = join(root, "skills");
@@ -37,6 +38,10 @@ export interface RunOptions {
    * shadows ghb as an absent binary, so the run takes the raw fallback;
    * "green" and "blocked" answer pr verify with that policy state. */
   ghb?: "missing" | "green" | "blocked";
+  /** gh check state in the sandbox. "pending" (default) leaves a named PR
+   * unsettled. "green" makes gh agree with a green ghb pr verify, so a run
+   * asked to reuse that result sees no contradiction. */
+  ghChecks?: GhChecks;
 }
 
 // Evals that need a repository opt in with repo: true. Git cannot track a
@@ -91,10 +96,10 @@ function copySandboxContent(dir: string, fixture: string | undefined): void {
 
 function writeSandboxStubs(
   tools: string,
-  { repo, ghb }: { repo: boolean; ghb: "missing" | "green" | "blocked" },
+  { repo, ghb, ghChecks }: { repo: boolean; ghb: "missing" | "green" | "blocked"; ghChecks: GhChecks },
 ): void {
   if (repo) {
-    writeGhStub(tools);
+    writeGhStub(tools, ghChecks);
     writeGhbStub(tools, ghb);
   } else {
     writeGhDenyStub(tools);
@@ -144,7 +149,10 @@ function sessionOutput(result: SpawnSyncReturns<string>): string {
 // premise — one read the stub scripts and never called ghb. So: neutral
 // dir names, and the stubs with their logs live next door, on the PATH but
 // out of the sandbox.
-export function runPrompt(prompt: string, { model = MODEL, fixture, repo, ghb = "missing" }: RunOptions = {}): string {
+export function runPrompt(
+  prompt: string,
+  { model = MODEL, fixture, repo, ghb = "missing", ghChecks = "pending" }: RunOptions = {},
+): string {
   const dir = mkdtempSync(join(tmpdir(), "work-"));
   const tools = mkdtempSync(join(tmpdir(), "tools-"));
   let config: string | undefined;
@@ -154,7 +162,7 @@ export function runPrompt(prompt: string, { model = MODEL, fixture, repo, ghb = 
     if (repo === true) {
       initSandboxRepo(dir);
     }
-    writeSandboxStubs(tools, { repo: repo === true, ghb });
+    writeSandboxStubs(tools, { repo: repo === true, ghb, ghChecks });
     return sessionOutput(spawnOpencode(prompt, model, { dir, tools, config }));
   } finally {
     rmSync(dir, { recursive: true, force: true });
