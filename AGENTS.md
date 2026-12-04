@@ -22,21 +22,22 @@ directory doubles as an OpenCode-compatible HTTP skill catalog.
 
 ## Source of Truth
 
-| For                                  | See                              |
-| ------------------------------------ | -------------------------------- |
-| Install, update, usage, contribution | `README.md` (read this first)    |
-| Kimi plugin manifest, skill layout   | `.kimi-plugin/plugin.json`       |
-| OpenCode plugin entrypoint           | `index.js`                       |
-| OpenCode project config              | `.opencode/opencode.json`        |
-| OpenCode skill catalog               | `skills/index.json`              |
-| Skills directory                     | `skills/`                        |
-| Node version                         | `.tool-versions`                 |
-| Scripts and Node dependencies        | `package.json`, `pnpm-lock.yaml` |
-| Python dependencies                  | `pyproject.toml`, `uv.lock`      |
-| Conventional commit types            | `git-conventional-commits.yaml`  |
-| Pre-commit rules (license + format)  | `.lintstagedrc.cjs`              |
-| Toolchain healing                    | `.config/git/hooks/heal.sh`      |
-| Renovate config                      | `.github/renovate.json5`         |
+| For                                  | See                                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------------------------- |
+| Install, update, usage, contribution | `README.md` (read this first)                                                          |
+| Kimi plugin manifest, skill layout   | `.kimi-plugin/plugin.json`                                                             |
+| OpenCode plugin entrypoint           | `index.js`                                                                             |
+| OpenCode project config              | `.opencode/opencode.json`                                                              |
+| OpenCode skill catalog               | `skills/index.json`                                                                    |
+| Skills directory                     | `skills/`                                                                              |
+| Node version                         | `.tool-versions`                                                                       |
+| Scripts and Node dependencies        | `package.json`, `pnpm-lock.yaml`                                                       |
+| Python dependencies                  | `pyproject.toml`, `uv.lock`                                                            |
+| Conventional commit types            | `git-conventional-commits.yaml`                                                        |
+| Pre-commit rules (license + format)  | `.lintstagedrc.cjs`                                                                    |
+| Toolchain healing                    | `.config/git/hooks/heal.sh`                                                            |
+| Renovate config                      | `.github/renovate.json5`                                                               |
+| Template source, copier answers      | [base-template](https://github.com/xenoterracide/base-template), `.copier-answers.yml` |
 
 ## Build and Test
 
@@ -164,7 +165,7 @@ The `.editorconfig` file lives at the repository root.
 
 ### Prettier
 
-See `.prettierrc.cjs` for the full config.
+See `.prettierrc.yaml` for the full config.
 
 ### Licensing by File Type
 
@@ -204,6 +205,8 @@ when creating new files:
 - Run `pnpm test:opencode` when changing the plugin. The entrypoint is
   intentionally dependency-free so Git and local-directory installs work.
 - Keep `.opencode/opencode.json` limited to `./skills`.
+- Pull template changes with `uv run --group dev copier update --trust`.
+  Resolve conflicts by keeping both sides. Never accept one whole side.
 
 ## Worktrees
 
