@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+SPDX-FileCopyrightText: 2026 Caleb Cushing
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->
@@ -130,15 +130,15 @@ metadata:
 allowed-tools: git gh
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Skill Title
 
 Content here...
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->
 ```
 
 ### Common Mistakes
@@ -159,7 +159,7 @@ name: skill-name
 ❌ **WRONG:** Any text or blank line before the first `---` breaks frontmatter
 parsing — the `---` must be the very first line of the file.
 
-✅ **CORRECT:** Frontmatter first, then HTML comment for copyright
+✅ **CORRECT:** Frontmatter first, SPDX comment at the end of the file
 
 ```markdown
 ---
@@ -170,15 +170,20 @@ metadata:
   copyright: Caleb Cushing
 ---
 
+# Skill Title
+
+Content here...
+
 <!--
-SPDX-FileCopyrightText: ...
+SPDX-FileCopyrightText: 2026 Caleb Cushing
 -->
 ```
 
 ## Copyright and Licensing
 
 - **Year:** Use current year (e.g., `2026`) for new skills, not a range
-- **Location:** Place in HTML comment after frontmatter
+- **Value:** Write the year and name only: `SPDX-FileCopyrightText: 2026 Caleb Cushing`. No `Copyright` word or symbol.
+- **Location:** Place the HTML comment at the end of the file
 - **Tool:** Do NOT use `reuse annotate` - it doesn't work with skill files
 - **Manual:** Add the SPDX comment block manually
 

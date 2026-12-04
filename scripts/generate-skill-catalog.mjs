@@ -36,7 +36,7 @@ export function listSkillFiles(dir) {
 }
 
 export async function formatIndex(index) {
-  // resolveConfig loads .prettierrc.cjs; a bare format() call would use
+  // resolveConfig loads .prettierrc.yaml; a bare format() call would use
   // default printWidth 80 and diverge from the CLI-formatted file.
   const config = await resolveConfig(indexFile);
   return format(`${JSON.stringify(index, null, 2)}\n`, { ...config, filepath: indexFile });

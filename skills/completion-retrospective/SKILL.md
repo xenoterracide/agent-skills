@@ -9,12 +9,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Completion Retrospective
 
 Read `.config/agent/project.yaml` before tracker work. When it is missing, stop
@@ -128,3 +122,9 @@ Observation: <what happened>. No change proposed.
 - No automatic reparenting of legacy tasks.
 - No new status or transition.
 - No change to observation comments.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

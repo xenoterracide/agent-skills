@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+SPDX-FileCopyrightText: 2026 Caleb Cushing
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->
@@ -39,8 +39,8 @@ Subagent (general-purpose):
     **Validation:**
     - Frontmatter valid? `---` is the first line, `name` and `description`
       present?
-    - Copyright correct? SPDX block in an HTML comment after frontmatter,
-      current year?
+    - Copyright correct? SPDX block in an HTML comment at the end of the file,
+      current year, no `Copyright` word or symbol?
     - Formatting passes prettier?
 
     **Discoverability:**

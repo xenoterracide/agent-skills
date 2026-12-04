@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+SPDX-FileCopyrightText: 2026 Caleb Cushing
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->
@@ -22,21 +22,22 @@ directory doubles as an OpenCode-compatible HTTP skill catalog.
 
 ## Source of Truth
 
-| For                                  | See                              |
-| ------------------------------------ | -------------------------------- |
-| Install, update, usage, contribution | `README.md` (read this first)    |
-| Kimi plugin manifest, skill layout   | `.kimi-plugin/plugin.json`       |
-| OpenCode plugin entrypoint           | `index.js`                       |
-| OpenCode project config              | `.opencode/opencode.json`        |
-| OpenCode skill catalog               | `skills/index.json`              |
-| Skills directory                     | `skills/`                        |
-| Node version                         | `.tool-versions`                 |
-| Scripts and Node dependencies        | `package.json`, `pnpm-lock.yaml` |
-| Python dependencies                  | `pyproject.toml`, `uv.lock`      |
-| Conventional commit types            | `git-conventional-commits.yaml`  |
-| Pre-commit rules (license + format)  | `.lintstagedrc.cjs`              |
-| Toolchain healing                    | `.config/git/hooks/heal.sh`      |
-| Renovate config                      | `.github/renovate.json5`         |
+| For                                  | See                                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------------------------- |
+| Install, update, usage, contribution | `README.md` (read this first)                                                          |
+| Kimi plugin manifest, skill layout   | `.kimi-plugin/plugin.json`                                                             |
+| OpenCode plugin entrypoint           | `index.js`                                                                             |
+| OpenCode project config              | `.opencode/opencode.json`                                                              |
+| OpenCode skill catalog               | `skills/index.json`                                                                    |
+| Skills directory                     | `skills/`                                                                              |
+| Node version                         | `.tool-versions`                                                                       |
+| Scripts and Node dependencies        | `package.json`, `pnpm-lock.yaml`                                                       |
+| Python dependencies                  | `pyproject.toml`, `uv.lock`                                                            |
+| Conventional commit types            | `git-conventional-commits.yaml`                                                        |
+| Pre-commit rules (license + format)  | `.lintstagedrc.cjs`                                                                    |
+| Toolchain healing                    | `.config/git/hooks/heal.sh`                                                            |
+| Renovate config                      | `.github/renovate.json5`                                                               |
+| Template source, copier answers      | [base-template](https://github.com/xenoterracide/base-template), `.copier-answers.yml` |
 
 ## Build and Test
 
@@ -91,6 +92,7 @@ first — `vitest list` costs no tokens:
 
 ```bash
 pnpm exec vitest list skills/hemingway -t "companion"
+# free-pool fallback example
 EVAL_MODEL=opencode/big-pickle pnpm evals skills/hemingway -t "companion"
 ```
 
@@ -101,8 +103,10 @@ wording checks before full verification.
 Evals are on demand and never run in CI. `EVAL_MODEL` and `EVAL_ITERATIONS`
 override the defaults. The default model is `opencode-go/deepseek-v4.1-flash`,
 the weakest model used for work. A pass there covers stronger work models. The
-suite bails at the first failure. Contributors without Go set `EVAL_MODEL` to a
-model they can reach, such as `opencode/big-pickle`.
+suite bails at the first failure. If your model draws on the free pool, run a
+subset with `-t`; the free pool caps near 140 requests per day, less than a full
+run needs. Contributors without access to the Go provider set `EVAL_MODEL` to a
+model they can reach.
 
 The default reporter prints nothing until the suite ends, so a long run looks
 stuck and a killed run leaves no trace. Stream per-test progress instead:
@@ -113,8 +117,8 @@ pnpm exec vitest run --reporter=verbose 2>&1 | tee /tmp/opencode/evals.log
 
 A full run takes an hour or more; use a background shell and read the log. A
 failure quoting `Policy budget exceeded` or `Free usage limit reached` means
-the provider quota ran dry — fall back to another provider or wait for the
-reset.
+the provider quota ran dry — wait for the reset, run a smaller subset, or
+switch to another provider.
 
 ### Git Hooks
 
@@ -161,7 +165,7 @@ The `.editorconfig` file lives at the repository root.
 
 ### Prettier
 
-See `.prettierrc.cjs` for the full config.
+See `.prettierrc.yaml` for the full config.
 
 ### Licensing by File Type
 
@@ -180,8 +184,10 @@ when creating new files:
 | `*.properties`                         | CC0-1.0           | Prettier         |
 | dotfiles (`.gitignore`, etc.)          | CC0-1.0           | Prettier         |
 
-> Markdown skill files do **not** receive REUSE headers. Place the SPDX block
-> inside an HTML comment immediately after the YAML frontmatter.
+> The pre-commit hook does not annotate Markdown. Add the SPDX block to skill
+> Markdown by hand: an HTML comment at the end of the file, after the content.
+> The `SPDX-FileCopyrightText` value carries the year and name only, with no
+> `Copyright` word or symbol: `SPDX-FileCopyrightText: 2026 Caleb Cushing`.
 
 ## Maintenance
 
@@ -199,6 +205,8 @@ when creating new files:
 - Run `pnpm test:opencode` when changing the plugin. The entrypoint is
   intentionally dependency-free so Git and local-directory installs work.
 - Keep `.opencode/opencode.json` limited to `./skills`.
+- Pull template changes by hand with `uvx copier update --trust`. Keep both
+  sides when a conflict appears. Never accept one whole side.
 
 ## Worktrees
 

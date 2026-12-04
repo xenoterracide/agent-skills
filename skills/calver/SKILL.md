@@ -10,12 +10,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # CalVer
 
 Trimmed, actionable rules for Calendar Versioning. Canonical spec and other
@@ -58,3 +52,9 @@ Examples (`YY.0M.MICRO`, preserve padding):
 `MICRO` starts at `0` so the first release in a period behaves like the start of
 a SemVer-style patch line, even though the date segments are not semantic
 major/minor.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

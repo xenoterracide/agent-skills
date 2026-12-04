@@ -9,12 +9,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Jira Workflow
 
 Read `.config/agent/project.yaml` before Jira work. If missing, stop and name the path. Missing config stops all Jira work.
@@ -135,3 +129,9 @@ Rules:
 
 - `iterative-development` — iteration loop and work breakdown
 - `use-case-creator` — spec placement and use case format
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

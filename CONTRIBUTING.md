@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+SPDX-FileCopyrightText: 2026 Caleb Cushing
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->
@@ -75,6 +75,7 @@ pnpm test         # plugin (node) and unit (vitest) tests
 pnpm typecheck    # tsc --noEmit
 pnpm lint:eslint  # ESLint only
 pnpm evals        # helper unit tests and skill evals
+pnpm evals skills/<skill> -t "<group>"  # subset; a full run can exceed the free cap
 ```
 
 Skill trigger evals live in `skills/<skill>/tests/evals.test.ts`. Each case
@@ -82,8 +83,9 @@ forks a real agent session in a sandbox and passes only when the skill loads in
 all three runs. Evals are on demand and never run in CI; `EVAL_MODEL` and
 `EVAL_ITERATIONS` override the defaults. The suite bails at the first failure.
 Evals default to `opencode-go/deepseek-v4.1-flash`, the weakest model used for
-work. A pass there covers stronger models. Contributors without Go set
-`EVAL_MODEL` to a model they can reach.
+work. A pass there covers stronger models. If your model draws on the free
+pool, run a subset; the free pool caps near 140 requests per day. Contributors
+without access to the Go provider set `EVAL_MODEL` to a model they can reach.
 
 Before opening a PR, also validate YAML frontmatter, confirm Prettier passes,
 and run any changed examples manually.
