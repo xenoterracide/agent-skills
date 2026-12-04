@@ -247,6 +247,13 @@ it("makes implement work from a plan", () => {
   expect(text).not.toContain("Require at least one child");
 });
 
+it("points iterative-development at the plan file", () => {
+  const text = readFileSync("skills/iterative-development/SKILL.md", "utf8");
+
+  expect(text).toContain("Write the work breakdown to the plan file.");
+  expect(text).not.toContain("Record work breakdown in the tracker.");
+});
+
 it("keeps phase rules out of jira-workflow", () => {
   const text = readFileSync("skills/jira-workflow/SKILL.md", "utf8");
 
