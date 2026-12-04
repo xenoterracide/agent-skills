@@ -47,7 +47,7 @@ it("running commands: triggers on a command outside the session directory", () =
 // Ownership cases: goal phrasing routes through the owner instead of the
 // agent running another row's commands standalone. Forbids scan tool lines,
 // which render with a marker — shell commands carry `$`, reads carry `→`.
-// Anchor on `$` so reading the config (`→ Read .prettierrc.yml`) is not
+// Anchor on `$` so reading the config (`→ Read .prettierrc.yaml`) is not
 // mistaken for running the tool.
 it("running commands: routes formatting goals through the commit hook", () => {
   assertSkillBehavior("clean up the formatting in src/foo.ts", "running-commands", {
