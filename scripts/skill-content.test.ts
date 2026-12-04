@@ -231,6 +231,11 @@ it("pins the completion verify reuse rule", () => {
   }
 });
 
+it("commits implementation plans", () => {
+  const text = readFileSync(".gitignore", "utf8");
+  expect(text).not.toContain("docs/superpowers/plans/");
+});
+
 it("keeps phase rules out of jira-workflow", () => {
   const text = readFileSync("skills/jira-workflow/SKILL.md", "utf8");
 
