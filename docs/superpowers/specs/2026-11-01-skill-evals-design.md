@@ -94,10 +94,12 @@ without spawning a session.
 
 ### Model and cost
 
-`EVAL_MODEL` selects the model and defaults to `opencode/big-pickle`.
-Big-pickle is the weakest model in use. A pass there covers stronger models.
-Flash-class models proved too inconsistent at auto-loading skills.
-`EVAL_ITERATIONS` overrides the run count. The suite is on demand only.
+`EVAL_MODEL` selects the model and defaults to
+`opencode-go/deepseek-v4.1-flash`. It is the weakest model used for work, so a
+pass covers stronger work models. The free pool caps near 140 requests per day,
+so the full suite no longer runs there. Contributors without Go set `EVAL_MODEL`
+to a model they can reach. `EVAL_ITERATIONS` overrides the run count. The suite
+is on demand only.
 
 ### Tooling
 

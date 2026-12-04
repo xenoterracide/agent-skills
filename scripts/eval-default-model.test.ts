@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
 
 import type { RunOptions } from "./eval-helpers";
 
-it("defaults evals to big-pickle", async () => {
+it("defaults evals to deepseek v4.1 flash", async () => {
   const previous = process.env.EVAL_MODEL;
   delete process.env.EVAL_MODEL;
   vi.resetModules();
@@ -20,7 +20,7 @@ it("defaults evals to big-pickle", async () => {
         return '→ Skill "java-creator"';
       },
     });
-    expect(model).toBe("opencode/big-pickle");
+    expect(model).toBe("opencode-go/deepseek-v4.1-flash");
   } finally {
     if (previous === undefined) delete process.env.EVAL_MODEL;
     else process.env.EVAL_MODEL = previous;
