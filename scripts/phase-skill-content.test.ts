@@ -63,14 +63,18 @@ it("pins the refine phase contract", () => {
 it("pins the implement phase contract", () => {
   pinPhaseSkill("implement", "building", [
     "implement phase",
-    "tracker.statuses.ready",
     "tracker.statuses.building",
-    "breakdown",
+    "plan linked from its description",
     "first work item",
     "Move the issue to `tracker.statuses.building` when that item starts",
-    "no child is in `tracker.statuses.ready`",
-    "name the missing ready breakdown",
+    "A missing plan never blocks",
+    "docs/superpowers/plans/",
+    "Create Subtasks only when the plan says the work spans sessions or ships as multiple PRs",
+    "Do not create write-only Subtask batches",
   ]);
+
+  const text = readFileSync("skills/implement/SKILL.md", "utf8");
+  expect(text).not.toContain("tracker.statuses.ready");
 });
 
 it("pins the retrospective phase contract", () => {
