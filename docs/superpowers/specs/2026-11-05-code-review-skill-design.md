@@ -52,7 +52,7 @@ diff's domains to `testing`, `docs-creator`, or `version-managers`
 ## Design
 
 - File: `skills/code-review/SKILL.md`. License CC-BY-NC-SA-4.0, SPDX comment
-  after frontmatter, per the licensing table.
+  at the end of the file, per the licensing table.
 - Description — the routing surface; the seat verb "reviewing" against
   superpowers' "requesting" and "receiving":
 

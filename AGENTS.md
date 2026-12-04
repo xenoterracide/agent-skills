@@ -183,9 +183,9 @@ when creating new files:
 | `*.properties`                         | CC0-1.0           | Prettier         |
 | dotfiles (`.gitignore`, etc.)          | CC0-1.0           | Prettier         |
 
-> Markdown skill files do **not** receive REUSE headers. Place the SPDX block
-> inside an HTML comment at the end of the file, after the content. The
-> `SPDX-FileCopyrightText` value carries the year and name only, with no
+> The pre-commit hook does not annotate Markdown. Add the SPDX block to skill
+> Markdown by hand: an HTML comment at the end of the file, after the content.
+> The `SPDX-FileCopyrightText` value carries the year and name only, with no
 > `Copyright` word or symbol: `SPDX-FileCopyrightText: 2026 Caleb Cushing`.
 
 ## Maintenance
