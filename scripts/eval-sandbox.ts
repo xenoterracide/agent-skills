@@ -15,7 +15,7 @@ import type { GhChecks } from "./eval-stubs";
 const root = join(import.meta.dirname, "..");
 const skillsDir = join(root, "skills");
 
-export const MODEL = process.env.EVAL_MODEL ?? "opencode/big-pickle";
+export const MODEL = process.env.EVAL_MODEL ?? "opencode-go/deepseek-v4.1-flash";
 
 function readIterations(): number {
   const raw = process.env.EVAL_ITERATIONS;
