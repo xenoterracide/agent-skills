@@ -116,4 +116,6 @@ resolution while `tsc` 7, a native binary, reads the tree.
   the remaining cases.
 - **Harness rejections.** A provider budget or rate limit fails the case as a
   harness error, not a trigger miss.
-- **Cost.** Mitigation: on demand only, a free default model, and N=3.
+- **Cost.** Mitigation: on demand only, the Go default model, and N=3. A full
+  run exceeds the free pool's daily cap, so contributors without Go run a
+  subset.

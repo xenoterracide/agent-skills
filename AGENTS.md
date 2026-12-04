@@ -91,6 +91,7 @@ first — `vitest list` costs no tokens:
 
 ```bash
 pnpm exec vitest list skills/hemingway -t "companion"
+# fallback model for contributors without Go
 EVAL_MODEL=opencode/big-pickle pnpm evals skills/hemingway -t "companion"
 ```
 
@@ -102,7 +103,8 @@ Evals are on demand and never run in CI. `EVAL_MODEL` and `EVAL_ITERATIONS`
 override the defaults. The default model is `opencode-go/deepseek-v4.1-flash`,
 the weakest model used for work. A pass there covers stronger work models. The
 suite bails at the first failure. Contributors without Go set `EVAL_MODEL` to a
-model they can reach, such as `opencode/big-pickle`.
+model they can reach and run a subset with `-t`; the free pool caps near 140
+requests per day, less than a full run needs.
 
 The default reporter prints nothing until the suite ends, so a long run looks
 stuck and a killed run leaves no trace. Stream per-test progress instead:

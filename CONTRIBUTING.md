@@ -83,7 +83,8 @@ all three runs. Evals are on demand and never run in CI; `EVAL_MODEL` and
 `EVAL_ITERATIONS` override the defaults. The suite bails at the first failure.
 Evals default to `opencode-go/deepseek-v4.1-flash`, the weakest model used for
 work. A pass there covers stronger models. Contributors without Go set
-`EVAL_MODEL` to a model they can reach.
+`EVAL_MODEL` to a model they can reach and run a subset; the free pool caps
+near 140 requests per day.
 
 Before opening a PR, also validate YAML frontmatter, confirm Prettier passes,
 and run any changed examples manually.
