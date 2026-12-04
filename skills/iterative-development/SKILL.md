@@ -47,7 +47,7 @@ Eric Evans' whirlpool design from Domain-Driven Design.
 - **End:** demonstrate working software. Gather feedback. Reflect — what was
   wrong, what simplified, what grew complex. Adjust priorities.
 
-Write the work breakdown to the plan file.
+Write the work breakdown to the plan file. `writing-plans` names the location.
 
 ## Anti-Patterns
 

@@ -39,8 +39,8 @@ The diagram uses logical roles. The config supplies the Jira status names in
 | ----------- | ---------------------------- | ---------------------------------------------- |
 | `captured`  | `tracker.statuses.captured`  | Captured. Not refined. Starting state.         |
 | `refining`  | `tracker.statuses.refining`  | Refinement. Ticket description holds the spec. |
-| `ready`     | `tracker.statuses.ready`     | Spec sufficient. Break down into work items.   |
-| `building`  | `tracker.statuses.building`  | Agent works the breakdown.                     |
+| `ready`     | `tracker.statuses.ready`     | Spec sufficient. Implementation can start.     |
+| `building`  | `tracker.statuses.building`  | Agent works the plan.                          |
 | `reviewing` | `tracker.statuses.reviewing` | PR open. Checks or review pending.             |
 | `done`      | `tracker.statuses.done`      | Merged. Checks green.                          |
 | `dropped`   | `tracker.statuses.dropped`   | Dropped.                                       |

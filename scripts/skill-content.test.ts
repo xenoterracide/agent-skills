@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -232,8 +233,7 @@ it("pins the completion verify reuse rule", () => {
 });
 
 it("commits implementation plans", () => {
-  const ignore = readFileSync(".gitignore", "utf8");
-  expect(ignore).not.toContain("docs/superpowers/plans/");
+  expect(() => execFileSync("git", ["check-ignore", "-q", "docs/superpowers/plans/probe.md"])).toThrow();
 
   const reference = readFileSync("skills/git-workflow/references/pull-request.md", "utf8");
   expect(reference).not.toContain("the directory is gitignored");
@@ -244,17 +244,20 @@ it("makes implement work from a plan", () => {
   const text = readFileSync("skills/implement/SKILL.md", "utf8").replace(/\s+/g, " ");
 
   expect(text).toContain("Read the plan linked from its description");
+  expect(text).toContain("A design note is not a plan");
   expect(text).toContain("A missing plan never blocks");
+  expect(text).toContain("continue after the commit and link");
   expect(text).toContain("docs/superpowers/plans/");
   expect(text).toContain("Create Subtasks only when the plan says the work spans sessions or ships as multiple PRs");
-  expect(text).toContain("Do not create write-only Subtask batches");
+  expect(text).toContain("Do not create write-only Subtask batches that mirror the plan");
   expect(text).not.toContain("Require at least one child");
+  expect(text).not.toContain("tracker.statuses.ready");
 });
 
 it("points iterative-development at the plan file", () => {
-  const text = readFileSync("skills/iterative-development/SKILL.md", "utf8");
+  const text = readFileSync("skills/iterative-development/SKILL.md", "utf8").replace(/\s+/g, " ");
 
-  expect(text).toContain("Write the work breakdown to the plan file.");
+  expect(text).toContain("Write the work breakdown to the plan file. `writing-plans` names the location.");
   expect(text).not.toContain("Record work breakdown in the tracker.");
 });
 

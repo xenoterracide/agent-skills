@@ -72,6 +72,9 @@ it("pins the implement phase contract", () => {
     "Create Subtasks only when the plan says the work spans sessions or ships as multiple PRs",
     "Do not create write-only Subtask batches",
   ]);
+
+  const text = readFileSync("skills/implement/SKILL.md", "utf8");
+  expect(text).not.toContain("tracker.statuses.ready");
 });
 
 it("pins the retrospective phase contract", () => {
