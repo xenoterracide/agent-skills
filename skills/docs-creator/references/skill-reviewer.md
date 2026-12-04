@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+SPDX-FileCopyrightText: 2026 Caleb Cushing
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->
@@ -60,8 +60,8 @@ Before considering a skill change complete, verify:
 
 1. **Frontmatter is valid** — `---` is the very first line, and both `name` and
    `description` are present.
-2. **Copyright is correct** — SPDX block is in an HTML comment immediately after
-   the frontmatter, with the current year.
+2. **Copyright is correct** — SPDX block is in an HTML comment at the end of the
+   file, with the current year and no `Copyright` word or symbol.
 3. **Formatting passes** — `pnpm exec prettier --write <file>` produces no
    changes.
 4. **Non-Markdown assets are REUSE-compliant** — run `pnpm lint:reuse` and fix

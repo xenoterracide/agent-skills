@@ -10,12 +10,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Using Xenoterracide's Agent Skills
 
 ## Using the skills
@@ -157,3 +151,9 @@ under `.github/workflows/`. A push rejected for workflow scope is usually a
 stale base, not an intentional edit — see the `git-workflow` skill
 (`references/workflow-push-rejection.md`). Mark genuine workflow-file edits
 as human-required tasks.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

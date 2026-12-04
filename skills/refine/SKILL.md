@@ -8,12 +8,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Refine
 
 Read `.config/agent/project.yaml` before tracker work. When it is missing,
@@ -47,3 +41,9 @@ This skill owns the `refine phase` and the `tracker.statuses.refining` role.
 - No new status or transition.
 - No breakdown in `tracker.statuses.refining`.
 - No Jira field, tool, or transition rules copied from `jira-workflow`.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

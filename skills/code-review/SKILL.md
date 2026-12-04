@@ -8,12 +8,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Code Review
 
 Review completed work and report findings with evidence.
@@ -81,3 +75,9 @@ replying. A branch diff with no PR stays in chat.
 - `COMMENT` does not lift an earlier `REQUEST_CHANGES`. The block stays until
   the human dismisses the review. Say so in the reply.
 - Reply with the verdict, the severity counts, and the review URL.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

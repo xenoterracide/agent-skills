@@ -12,12 +12,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Version Managers
 
 Conventions and troubleshooting for the tools that pin and launch tool
@@ -50,3 +44,9 @@ If `yarn` or `pnpm` stops resolving after a runtime or Node version change
 (asdf's "No version is set for command yarn", "command not found", or a
 dangling shim), read `references/corepack-troubleshooting.md` and apply its
 steps in order.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

@@ -11,12 +11,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Completion Checklist
 
 **Invoke this skill BEFORE every completion claim.** No exceptions. Not for
@@ -117,3 +111,9 @@ events occurs.
 | Bug fixed               | Original symptom passes (agent's own run, unchanged) | Code changed                      |
 
 This is non-negotiable.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->
