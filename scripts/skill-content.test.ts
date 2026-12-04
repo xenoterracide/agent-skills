@@ -232,8 +232,12 @@ it("pins the completion verify reuse rule", () => {
 });
 
 it("commits implementation plans", () => {
-  const text = readFileSync(".gitignore", "utf8");
-  expect(text).not.toContain("docs/superpowers/plans/");
+  const ignore = readFileSync(".gitignore", "utf8");
+  expect(ignore).not.toContain("docs/superpowers/plans/");
+
+  const reference = readFileSync("skills/git-workflow/references/pull-request.md", "utf8");
+  expect(reference).not.toContain("the directory is gitignored");
+  expect(reference).toContain("Commit plans under `docs/superpowers/plans/`");
 });
 
 it("makes implement work from a plan", () => {
