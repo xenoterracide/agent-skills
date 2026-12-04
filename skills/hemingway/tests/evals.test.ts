@@ -77,7 +77,7 @@ it("applies as a docs-creator companion on a skill reference", () => {
 });
 
 // Router-event assertions fail on these prompts: the task vocabulary routes
-// to docs-creator, and big-pickle sometimes writes without consulting any
+// to docs-creator, and a weaker model sometimes writes without consulting any
 // style skill (2026-11-12, one blind run in three, no load and no read).
 // The facet read is the contract, same as the case above.
 it("applies as a docs-creator companion when creating a new skill", () => {

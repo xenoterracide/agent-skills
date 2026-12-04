@@ -91,6 +91,7 @@ first — `vitest list` costs no tokens:
 
 ```bash
 pnpm exec vitest list skills/hemingway -t "companion"
+# free-pool fallback example
 EVAL_MODEL=opencode/big-pickle pnpm evals skills/hemingway -t "companion"
 ```
 
@@ -101,8 +102,10 @@ wording checks before full verification.
 Evals are on demand and never run in CI. `EVAL_MODEL` and `EVAL_ITERATIONS`
 override the defaults. The default model is `opencode-go/deepseek-v4.1-flash`,
 the weakest model used for work. A pass there covers stronger work models. The
-suite bails at the first failure. Contributors without Go set `EVAL_MODEL` to a
-model they can reach, such as `opencode/big-pickle`.
+suite bails at the first failure. If your model draws on the free pool, run a
+subset with `-t`; the free pool caps near 140 requests per day, less than a full
+run needs. Contributors without access to the Go provider set `EVAL_MODEL` to a
+model they can reach.
 
 The default reporter prints nothing until the suite ends, so a long run looks
 stuck and a killed run leaves no trace. Stream per-test progress instead:
@@ -113,8 +116,8 @@ pnpm exec vitest run --reporter=verbose 2>&1 | tee /tmp/opencode/evals.log
 
 A full run takes an hour or more; use a background shell and read the log. A
 failure quoting `Policy budget exceeded` or `Free usage limit reached` means
-the provider quota ran dry — fall back to another provider or wait for the
-reset.
+the provider quota ran dry — wait for the reset, run a smaller subset, or
+switch to another provider.
 
 ### Git Hooks
 
