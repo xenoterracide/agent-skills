@@ -205,8 +205,8 @@ when creating new files:
 - Run `pnpm test:opencode` when changing the plugin. The entrypoint is
   intentionally dependency-free so Git and local-directory installs work.
 - Keep `.opencode/opencode.json` limited to `./skills`.
-- Pull template changes with `uv run --group dev copier update --trust`.
-  Resolve conflicts by keeping both sides. Never accept one whole side.
+- Pull template changes by hand with `uvx copier update --trust`. Keep both
+  sides when a conflict appears. Never accept one whole side.
 
 ## Worktrees
 
