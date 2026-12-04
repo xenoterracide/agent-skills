@@ -236,6 +236,17 @@ it("commits implementation plans", () => {
   expect(text).not.toContain("docs/superpowers/plans/");
 });
 
+it("makes implement work from a plan", () => {
+  const text = readFileSync("skills/implement/SKILL.md", "utf8").replace(/\s+/g, " ");
+
+  expect(text).toContain("Read the plan linked from its description");
+  expect(text).toContain("A missing plan never blocks");
+  expect(text).toContain("docs/superpowers/plans/");
+  expect(text).toContain("Create Subtasks only when the plan says the work spans sessions or ships as multiple PRs");
+  expect(text).toContain("Do not create write-only Subtask batches");
+  expect(text).not.toContain("Require at least one child");
+});
+
 it("keeps phase rules out of jira-workflow", () => {
   const text = readFileSync("skills/jira-workflow/SKILL.md", "utf8");
 

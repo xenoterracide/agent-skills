@@ -86,13 +86,14 @@ git commit -m "docs: track implementation plans"
 
 - Modify: `skills/implement/SKILL.md`
 - Test: `scripts/skill-content.test.ts`
+- Test: `scripts/phase-skill-content.test.ts`
 
 **Interfaces:**
 
 - Consumes: the plan directory from Task 1.
 - Produces: `implement` reads and writes plan files. Task 3 names the same file.
 
-- [ ] **Step 1: Write the failing test**
+- [ ] **Step 1: Write the failing tests**
 
 Add to `scripts/skill-content.test.ts`:
 
@@ -109,9 +110,20 @@ it("makes implement work from a plan", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+Replace the implement required list in `scripts/phase-skill-content.test.ts`. Drop
+`tracker.statuses.ready`, `no child is in tracker.statuses.ready`, and
+`name the missing ready breakdown`. Add:
 
-Run: `pnpm exec vitest run scripts/skill-content.test.ts -t "makes implement work from a plan"`
+```ts
+"plan linked from its description",
+"A missing plan never blocks",
+"docs/superpowers/plans/",
+"Create Subtasks only when the plan says the work spans sessions or ships as multiple PRs",
+```
+
+- [ ] **Step 2: Run the tests to verify they fail**
+
+Run: `pnpm exec vitest run scripts/skill-content.test.ts scripts/phase-skill-content.test.ts`
 Expected: FAIL because the skill still requires a child in `To Do`.
 
 - [ ] **Step 3: Rewrite the skill**
@@ -189,7 +201,54 @@ git commit -m "docs(iterative-development): point at the plan file"
 
 ---
 
-### Task 4: Verify the suite and catalog
+### Task 4: Commit plans in the PR reference
+
+**Files:**
+
+- Modify: `skills/git-workflow/references/pull-request.md`
+- Test: `scripts/skill-content.test.ts`
+
+**Interfaces:**
+
+- Consumes: the plan directory from Task 1.
+- Produces: no reference says plans stay gitignored.
+
+- [ ] **Step 1: Write the failing test**
+
+Extend `it("commits implementation plans")` in
+`scripts/skill-content.test.ts`:
+
+```ts
+const reference = readFileSync("skills/git-workflow/references/pull-request.md", "utf8");
+expect(reference).not.toContain("the directory is gitignored");
+expect(reference).toContain("Commit plans under `docs/superpowers/plans/`");
+```
+
+- [ ] **Step 2: Run the test to verify it fails**
+
+Run: `pnpm exec vitest run scripts/skill-content.test.ts -t "commits implementation plans"`
+Expected: FAIL because the reference still says plans are gitignored.
+
+- [ ] **Step 3: Replace the line**
+
+Replace `Keep plans local in docs/superpowers/plans/; the directory is gitignored.`
+with `Commit plans under docs/superpowers/plans/; the issue description links them.`
+
+- [ ] **Step 4: Run the test to verify it passes**
+
+Run: `pnpm exec vitest run scripts/skill-content.test.ts -t "commits implementation plans"`
+Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add skills/git-workflow/references/pull-request.md scripts/skill-content.test.ts
+git commit -m "docs(git-workflow): commit plans with the branch"
+```
+
+---
+
+### Task 5: Verify the suite and catalog
 
 **Files:**
 
