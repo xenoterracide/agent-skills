@@ -14,12 +14,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Docs Creator
 
 Routes to authoring guidance for the project's documentation and skill files.
@@ -61,3 +55,9 @@ pass.
 - Update the affected document(s) in the same change as the thing they describe.
 - Put stable, low-churn content in the document; reference source-of-truth
   files and tools rather than duplicating retrievable state.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+SPDX-FileCopyrightText: 2026 Caleb Cushing
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->
@@ -184,7 +184,9 @@ when creating new files:
 | dotfiles (`.gitignore`, etc.)          | CC0-1.0           | Prettier         |
 
 > Markdown skill files do **not** receive REUSE headers. Place the SPDX block
-> inside an HTML comment immediately after the YAML frontmatter.
+> inside an HTML comment at the end of the file, after the content. The
+> `SPDX-FileCopyrightText` value carries the year and name only, with no
+> `Copyright` word or symbol: `SPDX-FileCopyrightText: 2026 Caleb Cushing`.
 
 ## Maintenance
 

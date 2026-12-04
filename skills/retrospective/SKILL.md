@@ -8,12 +8,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Retrospective
 
 Read `.config/agent/project.yaml` before tracker work. When it is missing,
@@ -45,3 +39,9 @@ This skill owns the `retrospective phase` and the `tracker.statuses.done` role.
 - No new status or transition.
 - No status change during the retrospective.
 - No Jira field, tool, or transition rules copied from `jira-workflow`.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

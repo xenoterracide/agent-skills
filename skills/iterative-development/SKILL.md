@@ -9,12 +9,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Iterative Development
 
 Guidance for iterative development combining Craig Larman's RUP approach with
@@ -118,3 +112,9 @@ are the actors? What does "fulfilled" mean in this domain?
 - **use-case-creator** — use cases evolve; update them as understanding grows
 - **testing** — tests capture and protect domain understanding
 - **coding-standards** — refactoring supports iteration
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->
