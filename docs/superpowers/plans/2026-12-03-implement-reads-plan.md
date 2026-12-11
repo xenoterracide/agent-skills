@@ -29,6 +29,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 - A description with no plan link must not block.
 - A single-session ticket must not get a Subtask batch.
 - A design-note link is not a plan.
+- An unrefined issue is rejected. Only `ready` or `building` enters.
 - `iterative-development` must not name a tracker.
 
 ---
@@ -131,8 +132,9 @@ Expected: FAIL because the skill still requires a child in `To Do`.
 Replace the description tail and the Procedure section. New interactions:
 
 - Procedure step 1 reads the plan linked from the issue description.
-- Procedure step 2 writes, commits, and links a plan when none is linked.
-- Procedure step 4 creates Subtasks only for multi-session or multi-PR work.
+- Procedure step 2 rejects an issue outside `ready` and `building`.
+- Procedure step 3 writes, commits, and links a plan when none is linked.
+- Procedure step 5 creates Subtasks only for multi-session or multi-PR work.
 - Non-goals say "No work outside a plan" and "No blanket Subtask creation".
 - Companion skills add `writing-plans`.
 

@@ -251,7 +251,14 @@ it("makes implement work from a plan", () => {
   expect(text).toContain("Create Subtasks only when the plan says the work spans sessions or ships as multiple PRs");
   expect(text).toContain("Do not create write-only Subtask batches that mirror the plan");
   expect(text).not.toContain("Require at least one child");
-  expect(text).not.toContain("tracker.statuses.ready");
+  expect(text).toContain("Stop unless the issue is in `tracker.statuses.ready` or `tracker.statuses.building`");
+  expect(text).toContain("A `captured` or `refining` issue is unrefined");
+  expect(text).toContain("Do not move it");
+
+  const gate = text.indexOf("Stop unless the issue is in");
+  const write = text.indexOf("When the description links no plan");
+  expect(gate).toBeGreaterThan(-1);
+  expect(write).toBeGreaterThan(gate);
 });
 
 it("points iterative-development at the plan file", () => {

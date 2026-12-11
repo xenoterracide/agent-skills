@@ -27,17 +27,20 @@ This skill owns the `implement phase` and the `tracker.statuses.building` role.
 1. Read `.config/agent/project.yaml`. Read the named issue. Read the plan
    linked from its description. A design note is not a plan; a plan link
    points under `docs/superpowers/plans/`.
-2. When the description links no plan, write one with `writing-plans` and
+2. Stop unless the issue is in `tracker.statuses.ready` or
+   `tracker.statuses.building`. A `captured` or `refining` issue is
+   unrefined. Name its status and return it to `refine`. Do not move it.
+3. When the description links no plan, write one with `writing-plans` and
    commit it under `docs/superpowers/plans/`. Link it from the description.
    This phase is the selected execution method: continue after the commit
    and link. A missing plan never blocks.
-3. Start the first work item. Move the issue to
+4. Start the first work item. Move the issue to
    `tracker.statuses.building` when that item starts. Use the `jira-workflow`
    move rule.
-4. Work the plan. Use `jira-workflow` for tracker operations. Create Subtasks
+5. Work the plan. Use `jira-workflow` for tracker operations. Create Subtasks
    only when the plan says the work spans sessions or ships as multiple PRs.
    Do not create write-only Subtask batches that mirror the plan.
-5. Do not infer the next phase. The caller names it.
+6. Do not infer the next phase. The caller names it.
 
 ## Non-goals
 

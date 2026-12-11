@@ -71,10 +71,16 @@ it("pins the implement phase contract", () => {
     "docs/superpowers/plans/",
     "Create Subtasks only when the plan says the work spans sessions or ships as multiple PRs",
     "Do not create write-only Subtask batches",
+    "Stop unless the issue is in `tracker.statuses.ready` or `tracker.statuses.building`",
+    "A `captured` or `refining` issue is unrefined",
+    "Do not move it",
   ]);
 
-  const text = readFileSync("skills/implement/SKILL.md", "utf8");
-  expect(text).not.toContain("tracker.statuses.ready");
+  const text = readFileSync("skills/implement/SKILL.md", "utf8").replace(/\s+/g, " ");
+  const gate = text.indexOf("Stop unless the issue is in");
+  const write = text.indexOf("When the description links no plan");
+  expect(gate).toBeGreaterThan(-1);
+  expect(write).toBeGreaterThan(gate);
 });
 
 it("pins the retrospective phase contract", () => {
