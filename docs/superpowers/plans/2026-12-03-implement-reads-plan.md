@@ -45,7 +45,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 **Interfaces:**
 
 - Consumes: nothing.
-- Produces: the plan directory is committed; later tasks link this plan from XTC-146.
+- Produces: the plan directory is committed. Later tasks link this plan from XTC-146.
 
 - [x] **Step 1: Write the failing test**
 
@@ -234,7 +234,7 @@ Expected: FAIL because the reference still says plans are gitignored.
 - [x] **Step 3: Replace the line**
 
 Replace `Keep plans local in docs/superpowers/plans/; the directory is gitignored.`
-with `Commit plans under docs/superpowers/plans/; the issue description links them.`
+with `Commit plans under docs/superpowers/plans/. The issue description links them.`
 
 - [x] **Step 4: Run the test to verify it passes**
 

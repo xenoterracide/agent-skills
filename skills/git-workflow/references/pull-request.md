@@ -95,7 +95,7 @@ When committing and creating/updating a PR, follow this workflow:
 
 5. **Before finalizing:**
    - Review if documentation needs updates (README.md, AGENTS.md)
-   - Commit plans under `docs/superpowers/plans/`; the issue description links them.
+   - Commit plans under `docs/superpowers/plans/`. The issue description links them.
    - Ensure PR description accurately reflects all changes including doc updates
 
 6. **After pushing, before returning to the user:**

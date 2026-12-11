@@ -25,7 +25,7 @@ This skill owns the `implement phase` and the `tracker.statuses.building` role.
 ## Procedure
 
 1. Read `.config/agent/project.yaml`. Read the named issue. Read the plan
-   linked from its description. A design note is not a plan; a plan link
+   linked from its description. A design note is not a plan. A plan link
    points under `docs/superpowers/plans/`.
 2. Stop unless the issue is in `tracker.statuses.ready` or
    `tracker.statuses.building`. A `captured` or `refining` issue is
