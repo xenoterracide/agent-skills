@@ -8,7 +8,7 @@ description: |
   linters, checkers, or test suites — pre-commit hooks, pre-push hooks, and
   CI own them; the agent runs only its own targeted tests and the one command
   a failure names.
-license: CC-BY-NC-SA-4.0
+license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 metadata:
   copyright: Caleb Cushing
 ---
@@ -54,5 +54,5 @@ commands, in the right directory, and run them quietly.
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

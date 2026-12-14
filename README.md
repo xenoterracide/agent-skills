@@ -181,11 +181,11 @@ single skill that routes to `references/` files (`git-workflow`, `docs-creator`)
 
 ## License
 
-- **Skills and documentation**: [CC-BY-NC-SA-4.0](LICENSES/CC-BY-NC-SA-4.0.txt)
+- **Skills**: [PolyForm-Small-Business-1.0.0](LICENSES/PolyForm-Small-Business-1.0.0.txt) OR [PolyForm-Noncommercial-1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt)
+- **Documentation**: [CC-BY-NC-SA-4.0](LICENSES/CC-BY-NC-SA-4.0.txt)
 - **Configuration files**: [CC0-1.0](LICENSES/CC0-1.0.txt)
+- **Scripts and manifests** (`*.sh`, `*.js`, `*.yml`, `package.json`): [MIT](LICENSES/MIT.txt)
 
-These skills are provided for personal and non-commercial use only. They are
-**not intended for use in the development of commercial software** without
-explicit permission.
-
-For commercial licensing inquiries, please contact the author.
+Skills are source-available under PolyForm. Personal, non-commercial, and
+small-business use is free. Larger commercial use requires a license. Contact
+the author for commercial licensing.

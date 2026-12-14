@@ -3,7 +3,7 @@ name: implement
 description: |
   Use when the user names the implement phase or asks to implement a Jira
   issue. Use when work starts from a plan.
-license: CC-BY-NC-SA-4.0
+license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 metadata:
   copyright: Caleb Cushing
 ---
@@ -52,5 +52,5 @@ This skill owns the `implement phase` and the `tracker.statuses.building` role.
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

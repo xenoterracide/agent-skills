@@ -1,7 +1,7 @@
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->
 
 # Skill Creator
@@ -124,7 +124,7 @@ name: skill-name
 description: |
   When to use this skill. Be specific about triggers.
   Include the kinds of user requests or file changes that should activate it.
-license: CC-BY-NC-SA-4.0
+license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 metadata:
   copyright: Caleb Cushing
 allowed-tools: git gh
@@ -137,7 +137,7 @@ Content here...
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->
 ```
 
@@ -165,7 +165,7 @@ parsing — the `---` must be the very first line of the file.
 ---
 name: skill-name
 description: ...
-license: CC-BY-NC-SA-4.0
+license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 metadata:
   copyright: Caleb Cushing
 ---

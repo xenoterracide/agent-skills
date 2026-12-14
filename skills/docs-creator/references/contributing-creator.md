@@ -1,7 +1,7 @@
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->
 
 # Contributing Creator
@@ -35,7 +35,7 @@ A minimal `CONTRIBUTING.md`:
 <!--
 SPDX-FileCopyrightText: 2026 Author Name
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->
 
 # Contributing

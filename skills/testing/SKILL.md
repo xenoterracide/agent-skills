@@ -4,7 +4,7 @@ description: |
   Use when creating, modifying, debugging, or discussing automated tests,
   including test strategy, coverage, integration testing, and testing
   anti-patterns.
-license: CC-BY-NC-SA-4.0
+license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 metadata:
   copyright: Caleb Cushing
 ---
@@ -179,5 +179,5 @@ Use "Arrange, Act, Assert" (or Given/When/Then):
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

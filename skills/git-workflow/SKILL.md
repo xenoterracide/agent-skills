@@ -8,7 +8,7 @@ description: |
   PR title, or PR description; and when a git push is rejected citing
   `.github/workflows` or a missing `workflow` token scope. Read the matching
   file in `references/` for the detailed procedure before doing the work.
-license: CC-BY-NC-SA-4.0
+license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 metadata:
   copyright: Caleb Cushing
 ---
@@ -73,5 +73,5 @@ These apply to every git workflow activity in this repository:
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

@@ -5,7 +5,7 @@ description: |
   command-line automation, `.sh` files, shell functions, Zsh configuration, or
   pipelines. Invoke whenever a task involves shell syntax, quoting, error
   handling, or safe command composition.
-license: CC-BY-NC-SA-4.0
+license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 metadata:
   copyright: Caleb Cushing
 ---
@@ -155,5 +155,5 @@ trap 'rm -rf "$tmpdir"' EXIT
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

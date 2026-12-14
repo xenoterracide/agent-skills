@@ -4,7 +4,7 @@ description: |
   Use when a ticket is done and you need a session review of wasted tokens,
   repeated steps, and avoidable work. Use after a done ticket to record the
   savings as tracker work.
-license: CC-BY-NC-SA-4.0
+license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 metadata:
   copyright: Caleb Cushing
 ---
@@ -126,5 +126,5 @@ Observation: <what happened>. No change proposed.
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->
