@@ -487,6 +487,10 @@ test("the template mandates the skills and keeps the arguments hook", () => {
   assert.equal(argumentsHooks.length, 1);
   assert.equal(template.includes("zealot"), false);
   assert.equal(template.includes("Report in chat. Post nothing to GitHub."), true);
+  assert.equal(
+    template.includes("Files `git status --short` marks untracked never appear in a diff. Read each one in full."),
+    true,
+  );
 });
 
 test("isJavaProject recognizes build files and wrappers", () => {

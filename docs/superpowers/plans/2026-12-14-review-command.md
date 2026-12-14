@@ -51,7 +51,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
   - `export const REVIEW_COMMAND_FILE = new URL("./commands/review.txt", import.meta.url)`
   - `export function appendCommandArguments(template, input)` — returns the template with `$ARGUMENTS` replaced by the trimmed input when the placeholder exists, else `[template, trimmedInput].filter(Boolean).join("\n\n")`.
   - `export async function registerReviewCommand(ctx, templateFile = REVIEW_COMMAND_FILE)` — reads the template, then `ctx.command.transform((editor) => editor.add({ name: "review", description, execute }))`. The function catches its own failures: it `warn`s and returns rather than rejecting. `description` is `"review changes against the repo's standards [commit|branch|pr], defaults to uncommitted"`. `execute` is `async (input) => ctx.session.prompt({ ...input.prompt, sessionID: input.sessionID, text: appendCommandArguments(template, input.prompt.text), delivery: input.delivery })`.
-  - `setup` wiring, after the javadocs block: `if (options.review !== false && typeof ctx?.command?.transform === "function")` → `try { await registerReviewCommand(ctx) } catch { warn("review command registration failed", error) }` — the outer catch mirrors every other registration.
+  - `setup` wiring, after the javadocs block: `if (options.review !== false && typeof ctx?.command?.transform === "function")` → `try { await registerReviewCommand(ctx) } catch (error) { warn("review command registration failed", error) }` — the outer catch mirrors every other registration.
 - Consumes: `createContext` in the test file, which gains a `command` domain (editor records `add` calls into a `commands` array, transform returns `{ dispose: async () => {} }`, and the transform throws when the new `commandTransformThrows` context option is `true`) and a `session.prompt` recorder (`prompts` array, returns `undefined`). Harness returns `commands`, `getCommand(name)`, `prompts`.
 
 - [ ] **Step 1: Write the failing tests**
@@ -60,7 +60,7 @@ Test names and assertions, appended near the javadocs tests in `scripts/opencode
 
 - `"registers the review command"` — `plugin.setup(createContext().ctx)`; `getCommand("review")` exists; description equals the string above; `commands.filter((c) => c.name === "review").length === 1`.
 - `"review execute submits the template with session and delivery"` — `setup`, then `getCommand("review").execute({ sessionID: "ses_1", prompt: { text: "abc123", agent: "build" }, delivery })` where `delivery = { queue: "shared" }`; assert `prompts[0].sessionID === "ses_1"`, `prompts[0].delivery === delivery`, `prompts[0].agent === "build"`, and `prompts[0].text` contains the template's first line and `"abc123"` but not `"$ARGUMENTS"`.
-- `"appendCommandArguments replaces the placeholder"` — `appendCommandArguments("Review $ARGUMENTS now.", " hash ")` → `"Review  hash  now."` (trimmed).
+- `"appendCommandArguments replaces the placeholder"` — `appendCommandArguments("Review $ARGUMENTS now.", " hash ")` → `"Review hash now."` (trimmed).
 - `"appendCommandArguments appends when no placeholder exists"` — `appendCommandArguments("Review.", "hash")` → `"Review.\n\nhash"`.
 - `"appendCommandArguments drops an empty argument"` — `appendCommandArguments("Review $ARGUMENTS.", "")` → `"Review ."`; and `appendCommandArguments("Review.", "")` → `"Review."`.
 - `"review: false disables the override"` — `createContext({ options: { review: false } })`; `setup`; `getCommand("review")` is `undefined`.

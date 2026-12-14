@@ -22,7 +22,7 @@ Pick from the input:
 
 ## Gathering Context
 
-The diff alone is not enough. Read every file the diff touches, in full. Code that looks wrong in a fragment can be right in place, and the reverse. Read the conventions files the repo keeps, such as `AGENTS.md` or a style guide.
+The diff alone is not enough. Read every file the diff touches, in full. Files `git status --short` marks untracked never appear in a diff. Read each one in full. Code that looks wrong in a fragment can be right in place, and the reverse. Read the conventions files the repo keeps, such as `AGENTS.md` or a style guide.
 
 ## The Standards Pass
 
