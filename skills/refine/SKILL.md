@@ -30,8 +30,9 @@ This skill owns the `refine phase` and the `tracker.statuses.refining` role.
 3. Ask refinement questions until all outstanding questions are answered. Put
    the agreed spec in the issue description. Do not add a breakdown while the
    issue is in `tracker.statuses.refining`.
-4. Stop when all outstanding questions have been answered. Leave the issue in
-   `tracker.statuses.refining`. Do not infer the next phase.
+4. Stop when all outstanding questions have been answered. Move the issue to
+   `tracker.statuses.ready`. Use the `jira-workflow` move rule. Do not infer
+   the next phase.
 
 ## Non-goals
 

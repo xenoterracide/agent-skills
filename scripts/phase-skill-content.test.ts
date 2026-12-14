@@ -54,10 +54,17 @@ it("pins the refine phase contract", () => {
     "Do not add a breakdown",
     "until all outstanding questions are answered",
     "Stop when all outstanding questions have been answered",
-    "Leave the issue in `tracker.statuses.refining`",
+    "Move the issue to `tracker.statuses.ready`",
+    "Use the `jira-workflow` move rule",
     "not in `tracker.statuses.captured` or `tracker.statuses.refining`",
     "When the issue is already in `tracker.statuses.refining`, keep it there",
   ]);
+
+  const text = readFileSync("skills/refine/SKILL.md", "utf8").replace(/\s+/g, " ");
+  const stop = text.indexOf("Stop when all outstanding questions have been answered");
+  const move = text.indexOf("Move the issue to `tracker.statuses.ready`");
+  expect(stop).toBeGreaterThan(-1);
+  expect(move).toBeGreaterThan(stop);
 });
 
 it("pins the implement phase contract", () => {
