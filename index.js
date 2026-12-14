@@ -392,6 +392,39 @@ export async function registerJavadocs(ctx, mode = "auto") {
   });
 }
 
+export const REVIEW_COMMAND_FILE = new URL("./commands/review.txt", import.meta.url);
+
+export const REVIEW_COMMAND_DESCRIPTION =
+  "review changes against the repo's standards [commit|branch|pr], defaults to uncommitted";
+
+export function appendCommandArguments(template, input) {
+  const value = input.trim();
+  if (template.includes("$ARGUMENTS")) return template.replaceAll("$ARGUMENTS", () => value);
+  return [template, value].filter(Boolean).join("\n\n");
+}
+
+export async function registerReviewCommand(ctx, templateFile = REVIEW_COMMAND_FILE) {
+  try {
+    const template = readFileSync(templateFile, "utf8");
+    await ctx.command.transform((editor) => {
+      editor.add({
+        name: "review",
+        description: REVIEW_COMMAND_DESCRIPTION,
+        execute: async (input) => {
+          await ctx.session.prompt({
+            ...input.prompt,
+            sessionID: input.sessionID,
+            text: appendCommandArguments(template, input.prompt.text),
+            delivery: input.delivery,
+          });
+        },
+      });
+    });
+  } catch (error) {
+    warn("review command registration failed", error);
+  }
+}
+
 export function buildSessionBootstrap(blocks = []) {
   return [
     "<EXTREMELY_IMPORTANT>",
@@ -474,6 +507,14 @@ export default {
         await registerJavadocs(ctx, options.javadocs === true ? "always" : "auto");
       } catch (error) {
         warn("javadocs MCP registration failed", error);
+      }
+    }
+
+    if (options.review !== false && typeof ctx?.command?.transform === "function") {
+      try {
+        await registerReviewCommand(ctx);
+      } catch (error) {
+        warn("review command registration failed", error);
       }
     }
 

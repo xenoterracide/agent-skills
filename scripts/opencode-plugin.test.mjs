@@ -4,13 +4,15 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
 import plugin, {
   DEFAULT_SKILLS_DIRECTORY,
+  REVIEW_COMMAND_FILE,
+  appendCommandArguments,
   buildAliasBlock,
   buildInstallOffer,
   classifyAliases,
@@ -20,6 +22,7 @@ import plugin, {
   offerFingerprint,
   parseGitAliasOutput,
   readGitAliases,
+  registerReviewCommand,
 } from "../index.js";
 
 const EXPECTED_CURATED_ALIASES = [
@@ -53,11 +56,14 @@ function createContext({
   storage = new Map(),
   parentID,
   rejectSkillIDs = [],
+  commandTransformThrows = false,
   location,
 } = {}) {
   const skills = [...existingSkills];
   const mcp = new Map(Object.entries(existingMcp));
   const tools = [];
+  const commands = [];
+  const prompts = [];
   const storageReads = [];
   let contextHook;
   let skillTransformCalls = 0;
@@ -102,6 +108,17 @@ function createContext({
         return { dispose: async () => {} };
       },
     },
+    command: {
+      async transform(callback) {
+        if (commandTransformThrows) throw new Error("command transform failed");
+        callback({
+          list: () => commands,
+          get: (name) => commands.find((command) => command.name === name),
+          add: (definition) => commands.push(definition),
+        });
+        return { dispose: async () => {} };
+      },
+    },
     session: {
       async hook(name, handler) {
         assert.equal(name, "context");
@@ -110,6 +127,10 @@ function createContext({
       },
       async get({ sessionID }) {
         return { id: sessionID, parentID };
+      },
+      async prompt(input) {
+        prompts.push(input);
+        return undefined;
       },
     },
     tool: {
@@ -149,10 +170,13 @@ function createContext({
     skills,
     mcp,
     tools,
+    commands,
+    prompts,
     storage,
     storageReads,
     getContextHook: () => contextHook,
     getTool: (id) => tools.find((tool) => tool.name === id || tool.id === id),
+    getCommand: (name) => commands.find((command) => command.name === name),
     getSkillTransformCalls: () => skillTransformCalls,
     getMcpTransformCalls: () => mcpTransformCalls,
   };
@@ -363,6 +387,110 @@ test("registers javadocs everywhere when javadocs is true", async () => {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test("registers the review command", async () => {
+  const { ctx, commands, getCommand } = createContext();
+  await plugin.setup(ctx);
+
+  const review = getCommand("review");
+  assert.ok(review, "review command is registered");
+  assert.equal(commands.filter((command) => command.name === "review").length, 1);
+  assert.equal(
+    review.description,
+    "review changes against the repo's standards [commit|branch|pr], defaults to uncommitted",
+  );
+});
+
+test("review execute submits the template with session and delivery", async () => {
+  const { ctx, getCommand, prompts } = createContext();
+  await plugin.setup(ctx);
+  const delivery = { queue: "shared" };
+
+  await getCommand("review").execute({
+    sessionID: "ses_1",
+    prompt: { text: "abc123", agent: "build" },
+    delivery,
+  });
+
+  assert.equal(prompts.length, 1);
+  assert.equal(prompts[0].sessionID, "ses_1");
+  assert.equal(prompts[0].delivery, delivery);
+  assert.equal(prompts[0].agent, "build");
+  const template = readFileSync(REVIEW_COMMAND_FILE, "utf8");
+  assert.equal(prompts[0].text.includes(template.split("\n")[0]), true);
+  assert.equal(prompts[0].text.includes("abc123"), true);
+  assert.equal(prompts[0].text.includes("$ARGUMENTS"), false);
+});
+
+test("appendCommandArguments replaces the placeholder", () => {
+  assert.equal(appendCommandArguments("Review $ARGUMENTS now.", " hash "), "Review hash now.");
+});
+
+test("appendCommandArguments appends when no placeholder exists", () => {
+  assert.equal(appendCommandArguments("Review.", "hash"), "Review.\n\nhash");
+});
+
+test("appendCommandArguments drops an empty argument", () => {
+  assert.equal(appendCommandArguments("Review $ARGUMENTS.", ""), "Review .");
+  assert.equal(appendCommandArguments("Review.", ""), "Review.");
+});
+
+test("review: false disables the override", async () => {
+  const { ctx, getCommand } = createContext({ options: { review: false } });
+  await plugin.setup(ctx);
+
+  assert.equal(getCommand("review"), undefined);
+});
+
+test("a missing command domain does not throw", async () => {
+  const { ctx } = createContext();
+
+  await assert.doesNotReject(() => plugin.setup({ ...ctx, command: undefined }));
+});
+
+test("an unreadable template warns and skips registration", async () => {
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    const { ctx, commands } = createContext();
+    await registerReviewCommand(ctx, new URL("file:///nonexistent/review.txt"));
+
+    assert.deepEqual(commands, []);
+    assert.equal(warnings.length, 1);
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+test("a failing command transform warns and does not reject setup", async () => {
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    const { ctx } = createContext({ commandTransformThrows: true });
+
+    await assert.doesNotReject(() => plugin.setup(ctx));
+    assert.equal(warnings.length, 1);
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+test("the template mandates the skills and keeps the arguments hook", () => {
+  const template = readFileSync(REVIEW_COMMAND_FILE, "utf8");
+  const argumentsHooks = template.match(/\$ARGUMENTS/g) ?? [];
+
+  assert.equal(template.includes("code-review"), true);
+  assert.equal(template.includes("hemingway"), true);
+  assert.equal(argumentsHooks.length, 1);
+  assert.equal(template.includes("zealot"), false);
+  assert.equal(template.includes("Report in chat. Post nothing to GitHub."), true);
+  assert.equal(
+    template.includes("Files `git status --short` marks untracked never appear in a diff. Read each one in full."),
+    true,
+  );
 });
 
 test("isJavaProject recognizes build files and wrappers", () => {
