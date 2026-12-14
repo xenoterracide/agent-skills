@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -52,6 +53,22 @@ function allSkillText(): string {
     .join("\n")
     .toLowerCase();
 }
+
+function expectDoc(path: string, present: string[], absent: string[]): void {
+  const text = readFileSync(path, "utf8");
+  for (const value of present) expect(text).toContain(value);
+  for (const value of absent) expect(text).not.toContain(value);
+}
+
+const forbiddenGit =
+  /git (sync|sp|pl|p |bc|wtl|wtr|bd|last|fetch --all --prune|fetch origin|worktree list|worktree remove|branch -D|branch --show-current|status|pull|push)/;
+
+const gitDocs = [
+  ["using-xenoterracide-agent-skills/SKILL.md", ["outcome they need", "Keep fetch and pull output quiet"]],
+  ["git-workflow/references/pull-request.md", ["Fetch and prune"]],
+  ["git-workflow/references/manual-sync.md", ["modified tracked files", "Keep the output quiet"]],
+  ["git-workflow/references/workflow-push-rejection.md", ["latest remote state"]],
+] as const;
 
 // Scope: skills/ only. XTC-14's design note and plan keep the retired policy
 // as historical ticket scope.
@@ -156,6 +173,12 @@ it("pins the jira-workflow config contract", () => {
     "project-wide",
     "tracker.labels.project_prefix",
     "target role's value in `tracker.statuses`",
+    "Follow the named phase skill",
+    "Do not infer a phase from the phase just finished",
+    "Move to `reviewing` when the PR opens",
+    "Move to `dropped` when dropped",
+    "Reopen from `done` or `dropped`",
+    "Move to `done` after merge and green checks",
   ]) {
     expect(text).toContain(value);
   }
@@ -194,75 +217,75 @@ it("instructs agents to emit a rendered PR link", () => {
   expect(text).toMatch(/no\s+backticks/i);
 });
 
-const RETROSPECTIVE_REQUIRED = [
-  ".config/agent/project.yaml",
-  "tracker.statuses.done",
-  "tracker.statuses.captured",
-  "Exclude this retrospective's own calls",
-  "Treat findings skipped as duplicates as observations",
-  "same target",
-  "Cut <named target>: <saving>",
-  "Skip the comment when no observations exist",
-  "name the missing key",
-  "tracker.retrospective_epic",
-  "outward",
-  "Relates",
-  "Set priority to Low",
-  "1 Low, 2-3 Medium, 4-7 High, 8 or more Highest",
-  "Count one link per completed ticket",
-  "Count only outward `Relates` links whose target status is `tracker.statuses.done`",
-  "Ignore repeat mentions inside one session",
-  "Treat a missing link as count 1",
-  "rankBeforeIssue",
-  "rankAfterIssue",
-  "Leave other backlog ranks unchanged",
-  "Skip keys with no slot among epic children",
-  "Split the target sequence into contiguous runs of affected keys",
-  "For the run ending at the last position",
-  "Process its keys in target order",
-  "Process its keys in reverse target order",
-  "Process all keys except the last in target order",
-  "When no unaffected child exists",
-  "Confirm the target sequence",
-  "Stop and report the mismatch when the order differs",
-  "without follow-up questions",
-  "findings summary",
-  "No automatic reparenting of legacy tasks",
-];
+it("pins the completion verify reuse rule", () => {
+  const text = readFileSync("skills/completion-checklist/SKILL.md", "utf8");
 
-const RETROSPECTIVE_FORBIDDEN = [
-  "XTC",
-  "board: 3",
-  "fc5ce4e3-4638-4a37-9aaf-1a2591482c2e",
-  "`Done`",
-  "`Open`",
-  "`To Do`",
-  "`Added to backlog`",
-];
-
-it("keeps tracker facts out of completion-retrospective", () => {
-  const text = readFileSync("skills/completion-retrospective/SKILL.md", "utf8");
-
-  for (const value of RETROSPECTIVE_REQUIRED) {
+  for (const value of [
+    "Reuse a `ghb pr verify` result fetched earlier in this ticket",
+    "## When to re-verify",
+    "a successful push",
+    "`gh pr ready`",
+    "a new review finding",
+    "A local commit leaves GitHub unchanged",
+  ]) {
     expect(text).toContain(value);
   }
-  for (const value of RETROSPECTIVE_FORBIDDEN) {
+});
+
+it("commits implementation plans", () => {
+  expect(() => execFileSync("git", ["check-ignore", "-q", "docs/superpowers/plans/probe.md"])).toThrow();
+
+  const reference = readFileSync("skills/git-workflow/references/pull-request.md", "utf8");
+  expect(reference).not.toContain("the directory is gitignored");
+  expect(reference).toContain("Commit plans under `docs/superpowers/plans/`");
+});
+
+it("makes implement work from a plan", () => {
+  const text = readFileSync("skills/implement/SKILL.md", "utf8").replace(/\s+/g, " ");
+
+  expect(text).toContain("Read the plan linked from its description");
+  expect(text).toContain("A design note is not a plan");
+  expect(text).toContain("A missing plan never blocks");
+  expect(text).toContain("continue after the commit and link");
+  expect(text).toContain("docs/superpowers/plans/");
+  expect(text).toContain("Create Subtasks only when the plan says the work spans sessions or ships as multiple PRs");
+  expect(text).toContain("Do not create write-only Subtask batches that mirror the plan");
+  expect(text).not.toContain("Require at least one child");
+  expect(text).toContain("Stop unless the issue is in `tracker.statuses.ready` or `tracker.statuses.building`");
+  expect(text).toContain("A `captured` or `refining` issue is unrefined");
+  expect(text).toContain("Do not move it");
+
+  const gate = text.indexOf("Stop unless the issue is in");
+  const write = text.indexOf("When the description links no plan");
+  expect(gate).toBeGreaterThan(-1);
+  expect(write).toBeGreaterThan(gate);
+});
+
+it("points iterative-development at the plan file", () => {
+  const text = readFileSync("skills/iterative-development/SKILL.md", "utf8").replace(/\s+/g, " ");
+
+  expect(text).toContain("Write the work breakdown to the plan file. `writing-plans` names the location.");
+  expect(text).not.toContain("Record work breakdown in the tracker.");
+});
+
+it("keeps phase rules out of jira-workflow", () => {
+  const text = readFileSync("skills/jira-workflow/SKILL.md", "utf8");
+
+  for (const value of [
+    "completion-retrospective",
+    "when the first work item starts",
+    "merged code",
+    "breakdown in `tracker.statuses.ready`",
+  ]) {
     expect(text).not.toContain(value);
   }
 });
 
-it("runs the retrospective after a done move", () => {
-  const text = readFileSync("skills/jira-workflow/SKILL.md", "utf8");
-
-  expect(text).toContain("completion-retrospective");
-  expect(text).toMatch(/Move to `?done`?[\s\S]*?completion-retrospective/);
-});
-
-it("pins completion-retrospective discovery", () => {
-  const text = readFileSync("skills/completion-retrospective/SKILL.md", "utf8");
-
-  expect(text).toContain("name: completion-retrospective");
-  expect(text).toMatch(/description:[\s\S]*?Use when[\s\S]*?wasted tokens/);
-  expect(text).toContain("- **`jira-workflow`**");
-  expect(text).toContain("- **`hemingway`**");
+it("describes git workflows without prescribing commands", () => {
+  for (const [path, phrases] of gitDocs) {
+    const text = readFileSync(`skills/${path}`, "utf8");
+    for (const phrase of phrases) expect(text).toContain(phrase);
+    expect(text).not.toMatch(forbiddenGit);
+  }
+  expectDoc("skills/running-commands/references/quiet.md", ["git commit -m"], ["git c >", "git last"]);
 });

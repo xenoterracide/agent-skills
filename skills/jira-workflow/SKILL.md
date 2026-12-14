@@ -9,12 +9,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Jira Workflow
 
 Read `.config/agent/project.yaml` before Jira work. If missing, stop and name the path. Missing config stops all Jira work.
@@ -39,8 +33,8 @@ The diagram uses logical roles. The config supplies the Jira status names in
 | ----------- | ---------------------------- | ---------------------------------------------- |
 | `captured`  | `tracker.statuses.captured`  | Captured. Not refined. Starting state.         |
 | `refining`  | `tracker.statuses.refining`  | Refinement. Ticket description holds the spec. |
-| `ready`     | `tracker.statuses.ready`     | Spec sufficient. Break down into work items.   |
-| `building`  | `tracker.statuses.building`  | Agent works the breakdown.                     |
+| `ready`     | `tracker.statuses.ready`     | Spec sufficient. Implementation can start.     |
+| `building`  | `tracker.statuses.building`  | Agent works the plan.                          |
 | `reviewing` | `tracker.statuses.reviewing` | PR open. Checks or review pending.             |
 | `done`      | `tracker.statuses.done`      | Merged. Checks green.                          |
 | `dropped`   | `tracker.statuses.dropped`   | Dropped.                                       |
@@ -121,17 +115,23 @@ the returned ID. Never move on an unchecked ID. Transition names differ from sta
 
 Rules:
 
-- Do not add work breakdown in `refining`. Refine the description there.
-- Create the breakdown in `ready`. Each item becomes a work item on the ticket.
-- Move to `building` when the first work item starts.
+- Follow the named phase skill for `refining`, `building`, and `done` work.
+  Do not infer a phase from the phase just finished.
 - Move to `reviewing` when the PR opens.
-- Move to `done` after merge and green checks.
-- Run `completion-retrospective` after that move. Do not end the turn until
-  it finishes.
+- Move to `done` after merge and green checks. The caller then names the
+  `retrospective` phase.
 - Move to `dropped` when dropped. Reopen from `done` or `dropped` into
   `refining` or `captured` as the work requires.
+- Use this skill for tracker reads, creates, updates, moves, links, and ranks.
+  Phase skills call this skill. They do not repeat its facts.
 
 ## Integration
 
 - `iterative-development` — iteration loop and work breakdown
 - `use-case-creator` — spec placement and use case format
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

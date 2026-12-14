@@ -9,12 +9,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Iterative Development
 
 Guidance for iterative development combining Craig Larman's RUP approach with
@@ -47,7 +41,7 @@ Eric Evans' whirlpool design from Domain-Driven Design.
 - **End:** demonstrate working software. Gather feedback. Reflect — what was
   wrong, what simplified, what grew complex. Adjust priorities.
 
-Record work breakdown in the tracker.
+Write the work breakdown to the plan file. `writing-plans` names the location.
 
 ## Anti-Patterns
 
@@ -118,3 +112,9 @@ are the actors? What does "fulfilled" mean in this domain?
 - **use-case-creator** — use cases evolve; update them as understanding grows
 - **testing** — tests capture and protect domain understanding
 - **coding-standards** — refactoring supports iteration
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

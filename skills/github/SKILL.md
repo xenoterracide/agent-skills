@@ -8,12 +8,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # GitHub Skill
 
 This skill covers **GitHub platform tools and APIs** — MCP tools, the `gh` CLI,
@@ -125,3 +119,9 @@ mutation {
   }
 }'
 ```
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

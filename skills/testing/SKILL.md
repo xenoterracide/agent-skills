@@ -9,12 +9,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Testing
 
 Guidelines for writing effective automated tests.
@@ -181,3 +175,9 @@ Use "Arrange, Act, Assert" (or Given/When/Then):
 - Integration Test (narrow vs broad): https://martinfowler.com/bliki/IntegrationTest.html
 - On Test Shapes: https://martinfowler.com/articles/2021-test-shapes.html
 - Practical Test Pyramid: https://martinfowler.com/articles/practical-test-pyramid.html
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

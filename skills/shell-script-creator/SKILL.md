@@ -10,12 +10,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Shell Script
 
 Guidance for writing safe, maintainable shell scripts and shell-based
@@ -157,3 +151,9 @@ trap 'rm -rf "$tmpdir"' EXIT
 - `github` - GitHub and GraphQL operations
 - `git-workflow` - committing, pushing, and PR updates for script changes
 - `gradle-creator` - Gradle build logic rather than shell automation
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

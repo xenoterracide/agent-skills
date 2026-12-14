@@ -13,12 +13,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Git Workflow
 
 Routes to the detailed procedures for the pull-request, commit, and push
@@ -75,3 +69,9 @@ These apply to every git workflow activity in this repository:
   `gh pr ready`, then run `ghb pr verify` again. Do not run `gh pr ready`
   before the diff review. Fix failures at any step. Notify the human with
   `[repo#NNN](url)` — see `pull-request.md`, `Draft, Ready, and Checks`.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

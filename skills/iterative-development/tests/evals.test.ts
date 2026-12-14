@@ -21,5 +21,8 @@ it("triggers when the domain model feels wrong", () => {
 });
 
 it("iteration-generic", () => {
-  assertSkillLoads("plan the next iteration and break it into tracker work items", "iterative-development");
+  assertSkillLoads(
+    "we're starting a new feature; plan the first iteration and write the breakdown to a plan file",
+    "iterative-development",
+  );
 });

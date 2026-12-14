@@ -1,7 +1,7 @@
 {
   "name": "@xenoterracide/agents",
-  "version": "26.11.30",
-  "packageManager": "pnpm@12.23.0",
+  "version": "26.12.2",
+  "packageManager": "pnpm@12.29.0",
   "private": true,
   "type": "module",
   "main": "index.js",

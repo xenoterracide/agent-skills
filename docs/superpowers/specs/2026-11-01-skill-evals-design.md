@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+SPDX-FileCopyrightText: 2026 Caleb Cushing
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->
@@ -94,10 +94,12 @@ without spawning a session.
 
 ### Model and cost
 
-`EVAL_MODEL` selects the model and defaults to `opencode/glm-5.3`.
-Flash-class models proved too inconsistent at auto-loading skills, so the
-default trades cost for reliable triggers. `EVAL_ITERATIONS` overrides the run
-count. A full 3/3 pass costs tokens, but the suite is on demand only.
+`EVAL_MODEL` selects the model and defaults to
+`opencode-go/deepseek-v4.1-flash`. It is the weakest model used for work, so a
+pass covers stronger work models. The free pool caps near 140 requests per day,
+so a model that draws on it runs a subset. Contributors without access to the Go
+provider set `EVAL_MODEL` to a model they can reach. `EVAL_ITERATIONS` overrides
+the run count. The suite is on demand only.
 
 ### Tooling
 
@@ -114,4 +116,6 @@ resolution while `tsc` 7, a native binary, reads the tree.
   the remaining cases.
 - **Harness rejections.** A provider budget or rate limit fails the case as a
   harness error, not a trigger miss.
-- **Cost.** Mitigation: on demand only, a cheap default model, and N=3.
+- **Cost.** Mitigation: on demand only, and a subset when the model draws on
+  the free pool, which caps near 140 requests per day. N=3 multiplies each
+  case's cost; the on-demand policy bounds the total.

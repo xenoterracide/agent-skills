@@ -11,12 +11,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Gradle Skill
 
 Guidance for working with Gradle build system.
@@ -109,3 +103,9 @@ rich terminal output interferes with tool processing:
 Read `references/shadow.md` for fat-JAR configuration: the `minimize()` NPE
 and its fix, include and exclude filters, relocation patterns, plugin
 publishing, and locking interaction.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

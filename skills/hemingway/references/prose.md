@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+SPDX-FileCopyrightText: 2026 Caleb Cushing
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->
@@ -11,9 +11,9 @@ place.
 
 ## The rules
 
-1. **Short sentences.** One idea per sentence. Split clauses joined by "and",
-   "but", or a semicolon. Keep the "and" in a list. Cap an instruction at 20
-   words and a description at 25, the limits
+1. **Short sentences.** One idea per sentence. Split clauses joined by "and"
+   or "but". Keep the "and" in a list. Cap an instruction at 20 words and a
+   description at 25, the limits
    [ASD-STE100](https://www.asd-ste100.org/) sets.
 2. **Concrete words.** Use short, plain words. "Use", not "utilize". "Run",
    not "execute".

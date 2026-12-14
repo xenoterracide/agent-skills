@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+SPDX-FileCopyrightText: 2026 Caleb Cushing
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->
@@ -33,7 +33,7 @@ A minimal `CONTRIBUTING.md`:
 
 ````markdown
 <!--
-SPDX-FileCopyrightText: Copyright © 2026 Author Name
+SPDX-FileCopyrightText: 2026 Author Name
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->

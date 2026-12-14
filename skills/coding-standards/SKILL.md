@@ -10,12 +10,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Coding Standards
 
 These standards apply to all programming tasks regardless of language or framework.
@@ -262,3 +256,9 @@ Self-review the diff before creating or updating a PR — see the
 `git-workflow` pull-request reference for the steps.
 
 **Don't waste reviewer time on issues you could have caught yourself.**
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

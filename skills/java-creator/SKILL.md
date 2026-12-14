@@ -12,12 +12,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Java Creator
 
 Use for writing Java code in `.java` files.
@@ -351,3 +345,9 @@ Use the **javadocs MCP server** to search available classes before implementing:
 
 - The functionality truly doesn't exist in any on-classpath library
 - You need behavior that's fundamentally different from available options
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->

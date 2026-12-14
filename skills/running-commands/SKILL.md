@@ -13,12 +13,6 @@ metadata:
   copyright: Caleb Cushing
 ---
 
-<!--
-SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
-
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
--->
-
 # Running Commands
 
 Every command has one owner: a hook, CI, or the agent. Run only your own
@@ -56,3 +50,9 @@ commands, in the right directory, and run them quietly.
    command. A `cd` inside a command lasts for that call only.
 7. Pin git with `git -C <path>` when the session touches more than one
    checkout. A session inside its repository needs no `-C`.
+
+<!--
+SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+-->
