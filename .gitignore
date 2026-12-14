@@ -6,6 +6,9 @@
 *.txt
 !requirements.txt
 
+# Plugin commands
+!commands/*.txt
+
 # env
 .env*
 !.envrc
