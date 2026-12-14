@@ -35,7 +35,7 @@ A minimal `CONTRIBUTING.md`:
 <!--
 SPDX-FileCopyrightText: 2026 Author Name
 
-SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
 -->
 
 # Contributing

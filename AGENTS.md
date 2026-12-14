@@ -15,6 +15,7 @@ directory doubles as an OpenCode-compatible HTTP skill catalog.
 - **License for skills**: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 - **License for documentation**: CC-BY-NC-SA-4.0
 - **License for configuration files**: CC0-1.0
+- **License for scripts and manifests**: MIT
 
 > **Agent Note:** This repo is the plugin source for
 > `xenoterracide-agent-skills` — not the Superpowers plugin, not an installed

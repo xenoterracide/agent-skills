@@ -41,7 +41,9 @@ const run = (commands) => (files) => {
   return cmds.map((command) => withFiles(command, filtered));
 };
 
-const isSkillFile = (file) => /(^|\/)skills\//.test(file);
+const path = require("node:path");
+
+const isSkillFile = (file) => path.relative(__dirname, path.resolve(file)).startsWith(`skills${path.sep}`);
 
 const runAdoc = (files) => {
   const skillFiles = files.filter(isSkillFile);
