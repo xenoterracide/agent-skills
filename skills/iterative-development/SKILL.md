@@ -4,9 +4,6 @@ description: |
   Use when starting new features, scoping or refining designs, or when the
   domain model needs to evolve — the model feels wrong or too complex, a
   concept seems missing, or the language no longer fits the code.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Iterative Development
@@ -116,5 +113,5 @@ are the actors? What does "fulfilled" mean in this domain?
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

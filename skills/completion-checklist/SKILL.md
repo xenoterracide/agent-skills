@@ -6,9 +6,6 @@ description: |
   is complete, done, fixed, passing, ready, or working. Invoke before saying
   "done", "complete", "fixed", "passing", "ready", "works", or reporting that
   something is finished.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Completion Checklist
@@ -115,5 +112,5 @@ This is non-negotiable.
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

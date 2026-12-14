@@ -5,9 +5,6 @@ description: |
   tests, and build files. When a domain skill applies, such as `java-creator`
   or `gradle-creator`, load that skill first; this skill still applies
   alongside it.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Coding Standards
@@ -260,5 +257,5 @@ Self-review the diff before creating or updating a PR — see the
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

@@ -9,9 +9,6 @@ description: |
   when naming or structuring code. Invoke this skill and read the prose facet
   before writing prose, or the code facet before writing or naming code. Do not
   read `references/*` directly instead of loading the skill.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Hemingway
@@ -33,5 +30,5 @@ facet before the first change. Do not write from memory. Do not read
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

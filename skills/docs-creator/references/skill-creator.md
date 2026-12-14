@@ -1,7 +1,7 @@
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->
 
 # Skill Creator
@@ -91,16 +91,6 @@ Required fields:
 
 Optional fields:
 
-- **`license`**: SPDX license identifier for the skill
-  - Example: `CC-BY-NC-SA-4.0`, `MIT`, `Apache-2.0`
-  - Use the same license as the overall project unless there's a reason to
-    differ
-
-- **`metadata`**: Key-value map for additional metadata
-  - **`copyright`**: Copyright holder (e.g., `Caleb Cushing`)
-  - **`version`**: Skill version string
-  - Avoid adding unrelated metadata just because the format permits it
-
 - **`allowed-tools`**: Tools that may be pre-approved for the skill
   - Experimental; support may vary by agent implementation
   - Use only when a skill repeatedly needs the same trusted tool
@@ -124,9 +114,6 @@ name: skill-name
 description: |
   When to use this skill. Be specific about triggers.
   Include the kinds of user requests or file changes that should activate it.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 allowed-tools: git gh
 ---
 
@@ -137,7 +124,7 @@ Content here...
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->
 ```
 
@@ -165,9 +152,6 @@ parsing — the `---` must be the very first line of the file.
 ---
 name: skill-name
 description: ...
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Skill Title
@@ -176,6 +160,8 @@ Content here...
 
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
+
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->
 ```
 
@@ -183,7 +169,7 @@ SPDX-FileCopyrightText: 2026 Caleb Cushing
 
 - **Year:** Use current year (e.g., `2026`) for new skills, not a range
 - **Value:** Write the year and name only: `SPDX-FileCopyrightText: 2026 Caleb Cushing`. No `Copyright` word or symbol.
-- **Location:** Place the HTML comment at the end of the file
+- **Location:** Place the HTML comment at the end of the file. Keep license and copyright out of frontmatter.
 - **Tool:** Do NOT use `reuse annotate` - it doesn't work with skill files
 - **Manual:** Add the SPDX comment block manually
 

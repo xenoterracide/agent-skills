@@ -3,9 +3,6 @@ name: use-case-creator
 description: |
   Use when writing use cases, specifying requirements, or documenting system
   behavior in AsciiDoc.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Use Case Creator
@@ -165,5 +162,5 @@ See `assets/uc-registration-example.adoc` for a complete example.
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

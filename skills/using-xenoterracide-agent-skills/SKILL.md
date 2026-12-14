@@ -5,9 +5,6 @@ description: |
   and whenever unsure which skill to use. Covers how to find and invoke the
   plugin's skills, plus the startup checks — repository and PR state,
   `README.md`/`AGENTS.md`, current branch — to run before any other action.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Using Xenoterracide's Agent Skills
@@ -155,5 +152,5 @@ as human-required tasks.
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

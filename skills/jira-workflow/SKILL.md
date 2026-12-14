@@ -4,9 +4,6 @@ description: |
   Use when reading Jira issues, creating or updating an issue or ticket,
   moving an issue to a status, checking the board or backlog, or turning a
   plan into Subtasks. Use for Jira state, board columns, and issue operations.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Jira Workflow
@@ -133,5 +130,5 @@ Rules:
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

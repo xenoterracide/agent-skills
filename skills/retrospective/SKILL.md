@@ -3,9 +3,6 @@ name: retrospective
 description: |
   Use when the user names the retrospective phase for a Jira issue. Use when
   a done ticket needs a session review before the next phase.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Retrospective
@@ -43,5 +40,5 @@ This skill owns the `retrospective phase` and the `tracker.statuses.done` role.
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

@@ -12,6 +12,7 @@ const licenseCode = "--license 'GPL-3.0-or-later'";
 const licenseConfiguration = "--license 'CC0-1.0' --fallback-dot-license";
 const licenseDocumentation = "--license 'CC-BY-NC-SA-4.0'";
 const licenseScripts = "--license 'MIT' --fallback-dot-license";
+const licenseSkill = "--license 'PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0'";
 
 // pnpm-lock.yaml and the maven wrapper properties are generated; header
 // comments and formatting break them. `.jinja` sources carry their baked
@@ -40,6 +41,20 @@ const run = (commands) => (files) => {
   return cmds.map((command) => withFiles(command, filtered));
 };
 
+const path = require("node:path");
+
+const isSkillFile = (file) => path.relative(__dirname, path.resolve(file)).startsWith(`skills${path.sep}`);
+
+const runAdoc = (files) => {
+  const skillFiles = files.filter(isSkillFile);
+  const docFiles = files.filter((file) => !isSkillFile(file));
+
+  return [
+    ...run([`${reuse} ${copyright} ${symbol} ${licenseSkill}`, prettier])(skillFiles),
+    ...run([`${reuse} ${copyright} ${symbol} ${licenseDocumentation}`, prettier])(docFiles),
+  ];
+};
+
 module.exports = {
   // JSON cannot carry headers; its licensing lives in REUSE.toml. Companion
   // files confused agents and regenerate even when REUSE.toml covers the file.
@@ -50,8 +65,9 @@ module.exports = {
     `${reuse} ${copyright} ${symbol} ${licenseScripts} --style python`,
     shfmt,
   ]),
-  "*.adoc": run([`${reuse} ${copyright} ${symbol} ${licenseDocumentation}`, prettier]),
-  // don't run reuse for markdown in this repo because it doesn't deal with frontmatter properly
+  "*.adoc": runAdoc,
+  // don't run reuse for markdown in this repo because it doesn't deal with
+  // frontmatter properly; skill markdown carries the skill license header by hand
   "*.md": run([prettier]),
   "*.{xml,yaml,properties,toml,json5,jsonc}": run([
     `${reuse} ${copyright} ${licenseConfiguration} ${symbol}`,

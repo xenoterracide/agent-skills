@@ -9,9 +9,6 @@ description: |
   discoverability. Invoke this skill and read the matching file in
   `references/` for the authoring guidance; do not read those references
   directly instead of loading the skill.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Docs Creator
@@ -59,5 +56,5 @@ pass.
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

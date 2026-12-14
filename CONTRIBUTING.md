@@ -104,5 +104,7 @@ This repository uses squash merge.
 By contributing, you agree that your contributions will be licensed under the
 same license as the files you modify:
 
-- Skills and documentation: CC-BY-NC-SA-4.0
+- Skills: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
+- Documentation: CC-BY-NC-SA-4.0
 - Configuration files: CC0-1.0
+- Scripts and manifests: MIT

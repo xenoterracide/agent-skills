@@ -3,9 +3,6 @@ name: refine
 description: |
   Use when the user names the refine phase or asks to refine a Jira issue.
   Use when refinement questions follow a tracker move.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Refine
@@ -45,5 +42,5 @@ This skill owns the `refine phase` and the `tracker.statuses.refining` role.
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->

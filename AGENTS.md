@@ -12,8 +12,10 @@ as the user-level skill plugin `xenoterracide-agent-skills`, and its `skills/`
 directory doubles as an OpenCode-compatible HTTP skill catalog.
 
 - **Repository**: https://github.com/xenoterracide/agent-skills
-- **License for skills/docs**: CC-BY-NC-SA-4.0
+- **License for skills**: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
+- **License for documentation**: CC-BY-NC-SA-4.0
 - **License for configuration files**: CC0-1.0
+- **License for scripts and manifests**: MIT
 
 > **Agent Note:** This repo is the plugin source for
 > `xenoterracide-agent-skills` — not the Superpowers plugin, not an installed
@@ -174,22 +176,26 @@ See `.prettierrc.yaml` for the full config.
 `.lintstagedrc.cjs` is the source of truth for license headers. Use this table
 when creating new files:
 
-| File type                              | License           | Formatter        |
-| -------------------------------------- | ----------------- | ---------------- |
-| `*.ts`, `*.java`                       | GPL-3.0-or-later  | Prettier         |
-| `*.js`, `*.cjs`, `*.mjs`, `*.yml`      | MIT               | Prettier         |
-| `package.json`                         | MIT               | Prettier         |
-| `*.json` (non-package)                 | CC0-1.0           | Prettier         |
-| `*.md`, `*.adoc`                       | CC-BY-NC-SA-4.0   | Prettier         |
-| `*.xml`, `*.yaml`, `*.toml`, `*.json5` | CC0-1.0           | Prettier         |
-| `*.*sh`, `.config/git/hooks/*`         | MIT (shfmt style) | shfmt + Prettier |
-| `*.properties`                         | CC0-1.0           | Prettier         |
-| dotfiles (`.gitignore`, etc.)          | CC0-1.0           | Prettier         |
+| File type                              | License                                                       | Formatter        |
+| -------------------------------------- | ------------------------------------------------------------- | ---------------- |
+| `*.ts`, `*.java`                       | GPL-3.0-or-later                                              | Prettier         |
+| `*.js`, `*.cjs`, `*.mjs`, `*.yml`      | MIT                                                           | Prettier         |
+| `package.json`                         | MIT                                                           | Prettier         |
+| `*.json` (non-package)                 | CC0-1.0                                                       | Prettier         |
+| `*.md`, `*.adoc`                       | CC-BY-NC-SA-4.0                                               | Prettier         |
+| `skills/**/*.md`, `skills/**/*.adoc`   | PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 | Prettier         |
+| `*.xml`, `*.yaml`, `*.toml`, `*.json5` | CC0-1.0                                                       | Prettier         |
+| `*.*sh`, `.config/git/hooks/*`         | MIT (shfmt style)                                             | shfmt + Prettier |
+| `*.properties`                         | CC0-1.0                                                       | Prettier         |
+| dotfiles (`.gitignore`, etc.)          | CC0-1.0                                                       | Prettier         |
 
 > The pre-commit hook does not annotate Markdown. Add the SPDX block to skill
 > Markdown by hand: an HTML comment at the end of the file, after the content.
-> The `SPDX-FileCopyrightText` value carries the year and name only, with no
-> `Copyright` word or symbol: `SPDX-FileCopyrightText: 2026 Caleb Cushing`.
+> Skill files use `PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0`;
+> other Markdown uses CC-BY-NC-SA-4.0. Keep license and copyright out of skill
+> frontmatter. The `SPDX-FileCopyrightText` value carries the year and name
+> only, with no `Copyright` word or symbol:
+> `SPDX-FileCopyrightText: 2026 Caleb Cushing`.
 
 ## Maintenance
 
@@ -236,5 +242,7 @@ in `using-xenoterracide-agent-skills`.
 
 ## License
 
-- **Skills and documentation**: CC-BY-NC-SA-4.0
+- **Skills**: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
+- **Documentation**: CC-BY-NC-SA-4.0
 - **Configuration files**: CC0-1.0
+- **Scripts and manifests**: MIT

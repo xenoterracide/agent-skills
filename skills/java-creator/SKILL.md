@@ -7,9 +7,6 @@ description: |
   code in a JVM codebase. Java edits belong to this skill before any
   language-agnostic coding skill. For Gradle-specific build configuration, use
   `gradle-creator`.
-license: CC-BY-NC-SA-4.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Java Creator
@@ -349,5 +346,5 @@ Use the **javadocs MCP server** to search available classes before implementing:
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
 -->
