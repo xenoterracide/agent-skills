@@ -6,9 +6,6 @@ description: |
   `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`, dependency
   versions, lockfiles, plugins, wrapper, build tasks, dependency resolution,
   publishing, shadow JARs, or build failures in a Gradle project.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Gradle Skill

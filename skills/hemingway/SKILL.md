@@ -9,9 +9,6 @@ description: |
   when naming or structuring code. Invoke this skill and read the prose facet
   before writing prose, or the code facet before writing or naming code. Do not
   read `references/*` directly instead of loading the skill.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Hemingway

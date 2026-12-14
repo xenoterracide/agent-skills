@@ -3,9 +3,6 @@ name: github
 description: |
   Use when interacting with GitHub repositories, issues, pull requests, review
   comments, or GraphQL operations.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # GitHub Skill

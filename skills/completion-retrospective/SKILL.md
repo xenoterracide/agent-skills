@@ -4,9 +4,6 @@ description: |
   Use when a ticket is done and you need a session review of wasted tokens,
   repeated steps, and avoidable work. Use after a done ticket to record the
   savings as tracker work.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Completion Retrospective

@@ -4,9 +4,6 @@ description: |
   Use when starting new features, scoping or refining designs, or when the
   domain model needs to evolve — the model feels wrong or too complex, a
   concept seems missing, or the language no longer fits the code.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Iterative Development

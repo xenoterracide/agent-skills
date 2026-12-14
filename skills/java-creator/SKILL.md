@@ -7,9 +7,6 @@ description: |
   code in a JVM codebase. Java edits belong to this skill before any
   language-agnostic coding skill. For Gradle-specific build configuration, use
   `gradle-creator`.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Java Creator

@@ -192,8 +192,9 @@ when creating new files:
 > The pre-commit hook does not annotate Markdown. Add the SPDX block to skill
 > Markdown by hand: an HTML comment at the end of the file, after the content.
 > Skill files use `PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0`;
-> other Markdown uses CC-BY-NC-SA-4.0. The `SPDX-FileCopyrightText` value
-> carries the year and name only, with no `Copyright` word or symbol:
+> other Markdown uses CC-BY-NC-SA-4.0. Keep license and copyright out of skill
+> frontmatter. The `SPDX-FileCopyrightText` value carries the year and name
+> only, with no `Copyright` word or symbol:
 > `SPDX-FileCopyrightText: 2026 Caleb Cushing`.
 
 ## Maintenance

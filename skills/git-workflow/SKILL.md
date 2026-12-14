@@ -8,9 +8,6 @@ description: |
   PR title, or PR description; and when a git push is rejected citing
   `.github/workflows` or a missing `workflow` token scope. Read the matching
   file in `references/` for the detailed procedure before doing the work.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Git Workflow

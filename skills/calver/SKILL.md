@@ -5,9 +5,6 @@ description: |
   version, especially `YY.M.MICRO` or `YY.0M.MICRO`. Invoke when asked how to
   increment a CalVer release, what the next version should be, or whether a
   month segment should be zero-padded.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # CalVer

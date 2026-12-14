@@ -3,9 +3,6 @@ name: code-review
 description: |
   Use when reviewing completed work, a change, or a pull request — dispatched
   as a reviewer subagent or asked directly — before writing the review.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Code Review

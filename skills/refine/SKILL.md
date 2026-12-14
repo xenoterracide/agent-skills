@@ -3,9 +3,6 @@ name: refine
 description: |
   Use when the user names the refine phase or asks to refine a Jira issue.
   Use when refinement questions follow a tracker move.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Refine

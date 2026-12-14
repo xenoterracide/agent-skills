@@ -3,9 +3,6 @@ name: use-case-creator
 description: |
   Use when writing use cases, specifying requirements, or documenting system
   behavior in AsciiDoc.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Use Case Creator

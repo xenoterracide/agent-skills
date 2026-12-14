@@ -3,9 +3,6 @@ name: implement
 description: |
   Use when the user names the implement phase or asks to implement a Jira
   issue. Use when work starts from a plan.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Implement

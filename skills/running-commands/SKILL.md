@@ -8,9 +8,6 @@ description: |
   linters, checkers, or test suites — pre-commit hooks, pre-push hooks, and
   CI own them; the agent runs only its own targeted tests and the one command
   a failure names.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Running Commands

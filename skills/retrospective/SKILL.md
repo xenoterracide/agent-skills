@@ -3,9 +3,6 @@ name: retrospective
 description: |
   Use when the user names the retrospective phase for a Jira issue. Use when
   a done ticket needs a session review before the next phase.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Retrospective

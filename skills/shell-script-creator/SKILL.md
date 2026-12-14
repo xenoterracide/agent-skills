@@ -5,9 +5,6 @@ description: |
   command-line automation, `.sh` files, shell functions, Zsh configuration, or
   pipelines. Invoke whenever a task involves shell syntax, quoting, error
   handling, or safe command composition.
-license: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0
-metadata:
-  copyright: Caleb Cushing
 ---
 
 # Shell Script
