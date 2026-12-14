@@ -41,9 +41,11 @@ const run = (commands) => (files) => {
   return cmds.map((command) => withFiles(command, filtered));
 };
 
+const isSkillFile = (file) => /(^|\/)skills\//.test(file);
+
 const runAdoc = (files) => {
-  const skillFiles = files.filter((file) => file.startsWith("skills/"));
-  const docFiles = files.filter((file) => !file.startsWith("skills/"));
+  const skillFiles = files.filter(isSkillFile);
+  const docFiles = files.filter((file) => !isSkillFile(file));
 
   return [
     ...run([`${reuse} ${copyright} ${symbol} ${licenseSkill}`, prettier])(skillFiles),
