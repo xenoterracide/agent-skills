@@ -85,7 +85,8 @@ its configuration after installing.
 replaces the built-in. Selection is the same: uncommitted changes, a commit, a
 branch, or a PR. The template routes the diff through `code-review` and the
 companions it names, and holds prose — in the diff and the report itself — to
-`hemingway`. Set `review: false` to keep the built-in command.
+`hemingway`. The report stays in chat; the command posts nothing to GitHub.
+Set `review: false` to keep the built-in command.
 
 `gitAliases.offer` defaults to `true`. At session start, the plugin reads git
 aliases. When aliases exist, it injects a `Git aliases:` block inside the
