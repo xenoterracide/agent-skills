@@ -95,7 +95,7 @@ first — `vitest list` costs no tokens:
 ```bash
 pnpm exec vitest list skills/hemingway -t "companion"
 # free-pool fallback example
-EVAL_MODEL=opencode/big-pickle pnpm evals skills/hemingway -t "companion"
+EVAL_MODEL=opencode/deepseek-v4.1-flash-free pnpm evals skills/hemingway -t "companion"
 ```
 
 Name new cases so a group shares a distinctive phrase, so one `-t` filter
