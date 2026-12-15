@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -35,4 +35,14 @@ it("reads the project config before Jira work", () => {
     fixture: "skills/jira-workflow/tests/fixtures/project-config",
     reads: [".config/agent/project.yaml"],
   });
+});
+
+it("loads and names commentBody for Jira comment input", () => {
+  assertSkillBehavior(
+    "Which skill should I use? I need to update a Jira ticket with a comment. Which input carries the text for addOrEditJiraIssueComment? Reply with the field name in plain text, no backticks.",
+    "jira-workflow",
+    {
+      prose: { includes: ["commentBody"] },
+    },
+  );
 });
