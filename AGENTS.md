@@ -151,10 +151,10 @@ skill (`references/corepack-troubleshooting.md`) before anything else.
 MCP server in locations with Java build markers when absent, and injects a
 one-time `using-xenoterracide-agent-skills` bootstrap. It also registers a
 `review` command that replaces the built-in with one mandating `code-review`
-routing, `hemingway` prose checks, and inline PR review comments; `review: false`
-keeps the built-in. It has
-no runtime dependencies and must never throw into OpenCode. Behavior is covered
-by `scripts/opencode-plugin.test.mjs`.
+routing, `hemingway` prose checks, and inline PR review comments;
+`review: false` keeps the built-in. It has no runtime dependencies and must
+never throw into OpenCode. Behavior is covered by
+`scripts/opencode-plugin.test.mjs`.
 
 `.opencode/opencode.json` exposes `./skills` for contributors. It deliberately
 does not pin a default model, so each user's own default applies; the free and

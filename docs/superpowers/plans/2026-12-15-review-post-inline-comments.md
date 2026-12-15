@@ -72,7 +72,7 @@ In `commands/review.txt`, replace the mandate list:
 1. Invoke the `code-review` skill. Route the diff by its rules.
 2. Invoke every companion skill it names, such as `java-creator` for Java or `docs-creator` for docs. Invoke `github` before posting a PR review.
 3. Invoke `hemingway` before you write any prose, and read the facet it names.
-4. Post a PR review as one review with inline comments, per `code-review` and `github`. Report other reviews in chat. Never approve.
+4. Post a PR review as one review with inline comments, per `code-review` and `github`. Report non-PR reviews in chat. Never approve.
 ```
 
 In `README.md`, replace the review paragraph's final two sentences:

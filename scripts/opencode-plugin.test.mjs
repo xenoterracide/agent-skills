@@ -489,6 +489,8 @@ test("the template mandates the skills and keeps the arguments hook", () => {
   assert.equal(template.includes("zealot"), false);
   assert.equal(template.includes("Post nothing to GitHub."), false);
   assert.equal(template.includes("inline comments"), true);
+  assert.equal(template.includes("Report non-PR reviews in chat."), true);
+  assert.equal(template.includes("Never approve."), true);
   assert.equal(
     template.includes("Files `git status --short` marks untracked never appear in a diff. Read each one in full."),
     true,

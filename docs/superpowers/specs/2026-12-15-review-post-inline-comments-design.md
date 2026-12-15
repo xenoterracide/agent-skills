@@ -38,7 +38,7 @@ The user confirmed the no-post rule was original text and should be dropped.
 
 - `commands/review.txt`: drop "Report in chat. Post nothing to GitHub."
   Mandate `github` before PR review posting. State that PR reviews post one
-  review with inline comments and other reviews stay in chat.
+  review with inline comments and non-PR reviews stay in chat.
 - `README.md`: replace "The report stays in chat; the command posts nothing to
   GitHub." with inline PR comment behavior.
 - `AGENTS.md`: name inline PR review comments in the OpenCode Plugin
