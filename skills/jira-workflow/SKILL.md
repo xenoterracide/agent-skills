@@ -102,6 +102,9 @@ represent.
 Comments are separate calls. A comment passed inside a transition may be
 dropped without error.
 
+Pass comment text to `addOrEditJiraIssueComment` in `commentBody`, not
+`body`.
+
 ## Move issues
 
 Call `listJiraIssueTransitions`. Use a configured ID from `tracker.transitions`
