@@ -50,8 +50,8 @@ const runAdoc = (files) => {
   const docFiles = files.filter((file) => !isSkillFile(file));
 
   return [
-    ...run([`${reuse} ${copyright} ${symbol} ${licenseSkill}`, prettier])(skillFiles),
-    ...run([`${reuse} ${copyright} ${symbol} ${licenseDocumentation}`, prettier])(docFiles),
+    ...run([`${reuse} ${copyright} ${prefix} ${licenseSkill}`, prettier])(skillFiles),
+    ...run([`${reuse} ${copyright} ${prefix} ${licenseDocumentation}`, prettier])(docFiles),
   ];
 };
 
@@ -65,14 +65,10 @@ module.exports = {
     `${reuse} ${copyright} ${prefix} ${licenseScripts} --style python`,
     shfmt,
   ]),
-<<<<<<< before updating
   "*.adoc": runAdoc,
   // don't run reuse for markdown in this repo because it doesn't deal with
   // frontmatter properly; skill markdown carries the skill license header by hand
   "*.md": run([prettier]),
-=======
-  "*.{md,adoc}": run([`${reuse} ${copyright} ${prefix} ${licenseDocumentation}`, prettier]),
->>>>>>> after updating
   "*.{xml,yaml,properties,toml,json5,jsonc}": run([
     `${reuse} ${copyright} ${licenseConfiguration} ${prefix}`,
     prettier,
