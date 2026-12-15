@@ -26,7 +26,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 ## Review Focus
 
-- A model answering in inline code must still trip the assertion. Pin: the eval run in Task 2 shows whether `detectProse` strips the field name.
+- `detectProse` strips inline code, so the model must answer plainly. Pin: the eval prompt asks for plain text, and the assertion checks `commentBody` in prose.
 - The rule must sit under Update issues, not Move issues. Pin: the diff in Task 2.
 - Other Jira rules must keep passing. Pin: `pnpm check` in Task 2.
 
@@ -70,9 +70,13 @@ Append to `skills/jira-workflow/tests/evals.test.ts`:
 
 ```ts
 it("loads and names commentBody for Jira comment input", () => {
-  assertSkillBehavior("Which input carries the text for addOrEditJiraIssueComment?", "jira-workflow", {
-    prose: { includes: ["commentBody"] },
-  });
+  assertSkillBehavior(
+    "I need to add a comment to this Jira ticket. Which input carries the text for addOrEditJiraIssueComment? Reply with the field name in plain text, no backticks.",
+    "jira-workflow",
+    {
+      prose: { includes: ["commentBody"] },
+    },
+  );
 });
 ```
 
