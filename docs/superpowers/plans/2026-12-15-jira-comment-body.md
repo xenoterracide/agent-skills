@@ -106,3 +106,34 @@ Expected: PASS.
 git add skills/jira-workflow/SKILL.md skills/jira-workflow/tests/evals.test.ts
 git commit -m "fix(jira-workflow): name commentBody input for comments"
 ```
+
+---
+
+### Task 3: Bump the version and regenerate the catalog
+
+**Files:**
+
+- Modify: `.kimi-plugin/plugin.json:3`
+- Modify: `package.json:3`
+- Modify: `skills/index.json`
+
+**Interfaces:**
+
+- Consumes: the skill edit from Task 2.
+- Produces: catalog version `26.12.5`.
+
+- [ ] **Step 1: Bump the version**
+
+Set `26.12.4` to `26.12.5` in `.kimi-plugin/plugin.json` and `package.json`.
+
+- [ ] **Step 2: Regenerate and check the catalog**
+
+Run: `pnpm skills:catalog && pnpm skills:check`
+Expected: PASS.
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add .kimi-plugin/plugin.json package.json skills/index.json
+git commit -m "chore: bump version to 26.12.5"
+```
