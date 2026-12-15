@@ -71,7 +71,7 @@ Append to `skills/jira-workflow/tests/evals.test.ts`:
 ```ts
 it("loads and names commentBody for Jira comment input", () => {
   assertSkillBehavior(
-    "I need to add a comment to this Jira ticket. Which input carries the text for addOrEditJiraIssueComment? Reply with the field name in plain text, no backticks.",
+    "Which skill should I use? I need to update a Jira ticket with a comment. Which input carries the text for addOrEditJiraIssueComment? Reply with the field name in plain text, no backticks.",
     "jira-workflow",
     {
       prose: { includes: ["commentBody"] },
