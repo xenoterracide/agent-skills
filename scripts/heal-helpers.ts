@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -89,6 +89,9 @@ const envFor = (
   PATH: withFlock ? `${fixture.bin}:${process.env.PATH ?? ""}` : fixture.bin,
   SHIM_LOG: fixture.log,
   FAKE_GIT_DIR: fixture.gitDir,
+  // Isolate the heal's state dir; without this the runs depend on the
+  // real filesystem denying /.local/state (no HOME passes through).
+  XDG_STATE_HOME: join(fixture.root, "state"),
   ...extra,
 });
 
