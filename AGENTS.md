@@ -40,6 +40,8 @@ directory doubles as an OpenCode-compatible HTTP skill catalog.
 | Toolchain healing                    | `.config/git/hooks/heal.sh`                                                            |
 | Renovate config                      | `.github/renovate.json5`                                                               |
 | Template source, copier answers      | [base-template](https://github.com/xenoterracide/base-template), `.copier-answers.yml` |
+| Agent project config                 | `.config/agent/project.yaml`                                                           |
+| Design decisions                     | `docs/superpowers/specs/`                                                              |
 
 ## Build and Test
 
@@ -215,7 +217,9 @@ when creating new files:
   intentionally dependency-free so Git and local-directory installs work.
 - Keep `.opencode/opencode.json` limited to `./skills`.
 - Pull template changes by hand with `uvx copier update --trust`. Keep both
-  sides when a conflict appears. Never accept one whole side.
+  sides when a conflict appears. Never accept one whole side. Read
+  `docs/superpowers/specs/2026-11-05-update-contract-design.md` before
+  resolving conflicts.
 
 ## Worktrees
 
