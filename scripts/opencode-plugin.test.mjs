@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: MIT
 
@@ -483,10 +483,14 @@ test("the template mandates the skills and keeps the arguments hook", () => {
   const argumentsHooks = template.match(/\$ARGUMENTS/g) ?? [];
 
   assert.equal(template.includes("code-review"), true);
+  assert.equal(template.includes("github"), true);
   assert.equal(template.includes("hemingway"), true);
   assert.equal(argumentsHooks.length, 1);
   assert.equal(template.includes("zealot"), false);
-  assert.equal(template.includes("Report in chat. Post nothing to GitHub."), true);
+  assert.equal(template.includes("Post nothing to GitHub."), false);
+  assert.equal(template.includes("inline comments"), true);
+  assert.equal(template.includes("Report non-PR reviews in chat."), true);
+  assert.equal(template.includes("Never approve."), true);
   assert.equal(
     template.includes("Files `git status --short` marks untracked never appear in a diff. Read each one in full."),
     true,
