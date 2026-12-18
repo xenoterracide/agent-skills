@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -24,6 +24,15 @@ echo "$@" >> "$SHIM_LOG/${tool}"
 exit ${exit}
 `;
 
+// An asdf that fails only `where`, to drive the unmet-pin retry arc.
+export const asdfWhereFails = `#!/bin/sh
+echo "$@" >> "$SHIM_LOG/asdf"
+case "$1" in
+  where) exit 1 ;;
+  *) exit 0 ;;
+esac
+`;
+
 export interface Fixture {
   root: string;
   bin: string;
@@ -35,12 +44,21 @@ export interface Fixture {
 export interface FixtureSetup {
   tools?: string[];
   failing?: Partial<Record<string, string>>;
+  // markers create empty files; files give the heal content to parse
   markers?: string[];
+  files?: Record<string, string>;
+  // whole-script overrides for the generated shims, keyed by tool name
+  shims?: Record<string, string>;
 }
 
-const writeShims = (bin: string, tools: string[], failing: Partial<Record<string, string>>): void => {
+const writeShims = (
+  bin: string,
+  tools: string[],
+  { failing, shims }: { failing: Partial<Record<string, string>>; shims: Record<string, string> },
+): void => {
   for (const tool of tools) {
-    writeFileSync(join(bin, tool), tool === "git" ? gitShim : toolShim(tool, failing[tool] ?? "0"), { mode: 0o755 });
+    const script = shims[tool] ?? (tool === "git" ? gitShim : toolShim(tool, failing[tool] ?? "0"));
+    writeFileSync(join(bin, tool), script, { mode: 0o755 });
   }
 };
 
@@ -58,6 +76,8 @@ export const makeFixture = ({
   tools = ["asdf", "pnpm", "uv", "npm", "corepack", "git"],
   failing = {},
   markers = [],
+  files = {},
+  shims = {},
 }: FixtureSetup = {}): Fixture => {
   const root = mkdtempSync(join(tmpdir(), "heal-"));
   const bin = join(root, "bin");
@@ -66,9 +86,12 @@ export const makeFixture = ({
   mkdirSync(bin);
   mkdirSync(log);
   mkdirSync(gitDir);
-  writeShims(bin, tools, failing);
+  writeShims(bin, tools, { failing, shims });
   for (const marker of markers) {
     writeFileSync(join(root, marker), "");
+  }
+  for (const [path, content] of Object.entries(files)) {
+    writeFileSync(join(root, path), content);
   }
   return { root, bin, log, gitDir, heal: copyHeal(root) };
 };
@@ -86,9 +109,14 @@ const envFor = (
   fixture: Fixture,
   { withFlock = false, extra = {} }: { withFlock?: boolean; extra?: Record<string, string> } = {},
 ): Record<string, string> => ({
+  // withFlock exposes the system PATH too: the lock needs flock, and the
+  // run log needs mkdir, date, and rm.
   PATH: withFlock ? `${fixture.bin}:${process.env.PATH ?? ""}` : fixture.bin,
   SHIM_LOG: fixture.log,
   FAKE_GIT_DIR: fixture.gitDir,
+  // Isolate the heal's state dir; without this the runs depend on the
+  // real filesystem denying /.local/state (no HOME passes through).
+  XDG_STATE_HOME: join(fixture.root, "state"),
   ...extra,
 });
 
