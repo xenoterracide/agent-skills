@@ -10,6 +10,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 import plugin, {
+  BOOTSTRAP_MARKER,
   DEFAULT_SKILLS_DIRECTORY,
   PRELOADED_SKILL_IDS,
   REVIEW_COMMAND_FILE,
@@ -630,6 +631,65 @@ test("skips the bootstrap when the marker already exists", async () => {
   assert.equal(event.messages[0].content.length, 1);
   assert.equal(event.messages[0].content[0].text, text);
   assert.equal(event.messages[0].content[0].text.includes("<preloaded_skill"), false);
+});
+
+test("reloads preloaded skills after a compaction checkpoint", async () => {
+  const { ctx, getContextHook } = createContext();
+  await plugin.setup(ctx);
+  const checkpoint = [
+    "<conversation-checkpoint>",
+    "The following is a summary and serialized record of earlier conversation.",
+    "",
+    `<summary>Earlier bootstrap: ${BOOTSTRAP_MARKER}</summary>`,
+    "</conversation-checkpoint>",
+  ].join("\n");
+  const event = {
+    sessionID: "ses_1",
+    messages: [{ role: "user", content: [{ type: "text", text: checkpoint }] }],
+  };
+
+  await getContextHook()(event);
+
+  const parts = event.messages[0].content;
+  assert.equal(parts.length, 2);
+  const bootstrap = parts[0].text;
+  assert.ok(bootstrap.includes("The following skills are preloaded for this session. Do not invoke them again."));
+  for (const id of PRELOADED_SKILL_IDS) {
+    assert.ok(bootstrap.includes(`<preloaded_skill id="${id}">`));
+    assert.ok(bootstrap.includes(skillBody(id)));
+  }
+  assert.equal(parts[1].text, checkpoint);
+});
+
+test("does not duplicate the bootstrap on a checkpoint event", async () => {
+  const { ctx, getContextHook } = createContext();
+  await plugin.setup(ctx);
+  const checkpoint = `<conversation-checkpoint>\n<summary>${BOOTSTRAP_MARKER}</summary>\n</conversation-checkpoint>`;
+  const event = {
+    sessionID: "ses_1",
+    messages: [{ role: "user", content: [{ type: "text", text: checkpoint }] }],
+  };
+
+  await getContextHook()(event);
+  await getContextHook()(event);
+
+  assert.equal(event.messages[0].content.length, 2);
+  assert.equal(event.messages[0].content.filter((part) => part.text.includes("<EXTREMELY_IMPORTANT>")).length, 1);
+});
+
+test("skips the bootstrap after compaction for child sessions", async () => {
+  const { ctx, getContextHook } = createContext({ parentID: "ses_parent" });
+  await plugin.setup(ctx);
+  const checkpoint = `<conversation-checkpoint>\n<summary>${BOOTSTRAP_MARKER}</summary>\n</conversation-checkpoint>`;
+  const event = {
+    sessionID: "ses_child",
+    messages: [{ role: "user", content: [{ type: "text", text: checkpoint }] }],
+  };
+
+  await getContextHook()(event);
+
+  assert.equal(event.messages[0].content.length, 1);
+  assert.equal(event.messages[0].content[0].text, checkpoint);
 });
 
 test("does not look up the session when the marker already exists", async () => {

@@ -501,6 +501,35 @@ export function buildSessionBootstrap(blocks = []) {
   ].join("\n");
 }
 
+function messageTextParts(message) {
+  if (Array.isArray(message?.content)) return message.content;
+  if (typeof message?.content === "string") return [{ type: "text", text: message.content }];
+  return [];
+}
+
+// Compaction summaries can quote the marker. A checkpoint part must not suppress
+// the fresh bootstrap, but an injected part outside it must still deduplicate.
+function isCheckpointTextPart(part) {
+  return (
+    part?.type === "text" &&
+    typeof part.text === "string" &&
+    part.text.trimStart().startsWith("<conversation-checkpoint>")
+  );
+}
+
+function isBootstrapMarkerPart(part) {
+  return (
+    part?.type === "text" &&
+    typeof part.text === "string" &&
+    !isCheckpointTextPart(part) &&
+    part.text.includes(BOOTSTRAP_MARKER)
+  );
+}
+
+function hasBootstrapMarker(messages) {
+  return messages.some((message) => messageTextParts(message).some(isBootstrapMarkerPart));
+}
+
 async function isChildSession(ctx, sessionID) {
   if (typeof ctx.session?.get !== "function") return false;
 
@@ -518,14 +547,7 @@ export async function registerSessionInit(ctx, aliases, { offer = true, preloade
     try {
       if (!Array.isArray(event?.messages)) return;
 
-      const hasMarker = event.messages.some(
-        (message) =>
-          Array.isArray(message?.content) &&
-          message.content.some(
-            (part) => part?.type === "text" && typeof part.text === "string" && part.text.includes(BOOTSTRAP_MARKER),
-          ),
-      );
-      if (hasMarker) return;
+      if (hasBootstrapMarker(event.messages)) return;
       if (await isChildSession(ctx, event.sessionID)) return;
 
       const blocks = [preloaded, aliasBlock];
