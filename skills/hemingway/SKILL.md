@@ -18,7 +18,7 @@ place.
 
 ## Before writing
 
-Invoke this skill before you write or edit prose or code. Read the matching
+Apply this skill before you write or edit prose or code. Read the matching
 facet before the first change. Do not write from memory. Do not read
 `references/*` directly instead of loading this skill.
 

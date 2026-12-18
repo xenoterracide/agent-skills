@@ -64,10 +64,10 @@ The merge waits for the approval prompt's `Approved, merge` choice.
 
 ## Writing Style
 
-Invoke `hemingway` now. Read the prose facet before the first prose you
-write in a session — chat replies included. Read the code facet before
-writing or naming code. Every message you send your partner, and every file
-you write, follows it. Short. Concrete. No filler.
+If `hemingway` is not already loaded, invoke it now. Read the prose facet
+before the first prose you write in a session — chat replies included. Read
+the code facet before writing or naming code. Every message you send your
+partner, and every file you write, follows it. Short. Concrete. No filler.
 
 ## Quiet command output
 

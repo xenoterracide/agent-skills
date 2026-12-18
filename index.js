@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: MIT
 
@@ -12,6 +12,8 @@ const PLUGIN_ID = "xenoterracide-agent-skills";
 const INSTALL_GIT_ALIASES_TOOL = "install_git_aliases";
 
 export const DEFAULT_SKILLS_DIRECTORY = fileURLToPath(new URL("./skills/", import.meta.url));
+
+export const PRELOADED_SKILL_IDS = Object.freeze(["using-xenoterracide-agent-skills", "hemingway"]);
 
 export const JAVADOCS_MCP_URL = "https://www.javadocs.dev/mcp";
 
@@ -334,6 +336,30 @@ export function parseSkillFile(filePath, source) {
   };
 }
 
+export function loadPreloadedSkills(skillsDirectory = DEFAULT_SKILLS_DIRECTORY) {
+  const loaded = [];
+  for (const id of PRELOADED_SKILL_IDS) {
+    const skillPath = join(skillsDirectory, id, "SKILL.md");
+    try {
+      const skill = parseSkillFile(skillPath, readFileSync(skillPath, "utf8"));
+      if (skill && skill.content.trim().length > 0) loaded.push(skill);
+      else warn(`skipping malformed preloaded skill: ${skillPath}`);
+    } catch (error) {
+      warn(`skipping unreadable preloaded skill: ${skillPath}`, error);
+    }
+  }
+  return loaded;
+}
+
+export function buildPreloadedSkillsBlock(skills = []) {
+  const loaded = skills.filter((skill) => typeof skill?.content === "string" && skill.content.trim().length > 0);
+  if (loaded.length === 0) return "";
+  return [
+    "The following skills are preloaded for this session. Do not invoke them again.",
+    ...loaded.flatMap((skill) => [`<preloaded_skill id="${skill.id}">`, skill.content.trim(), "</preloaded_skill>"]),
+  ].join("\n");
+}
+
 export async function registerSkills(ctx, skillsDirectory = DEFAULT_SKILLS_DIRECTORY) {
   const entries = readdirSync(skillsDirectory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
@@ -351,6 +377,7 @@ export async function registerSkills(ctx, skillsDirectory = DEFAULT_SKILLS_DIREC
     }
   }
 
+  const preloaded = [];
   await ctx.skill.transform((editor) => {
     for (const skill of skills) {
       try {
@@ -360,7 +387,12 @@ export async function registerSkills(ctx, skillsDirectory = DEFAULT_SKILLS_DIREC
         warn(`skill "${skill.id}" rejected by OpenCode`, error);
       }
     }
+    for (const id of PRELOADED_SKILL_IDS) {
+      const effective = editor.get(id);
+      if (effective) preloaded.push(effective);
+    }
   });
+  return preloaded;
 }
 
 export const JAVA_PROJECT_MARKERS = [
@@ -429,7 +461,6 @@ export function buildSessionBootstrap(blocks = []) {
   return [
     "<EXTREMELY_IMPORTANT>",
     BOOTSTRAP_MARKER,
-    "At the start of this session, before taking any other action, invoke the `using-xenoterracide-agent-skills` skill and follow its instructions.",
     ...blocks.filter((block) => typeof block === "string" && block.length > 0),
     "</EXTREMELY_IMPORTANT>",
   ].join("\n");
@@ -442,7 +473,7 @@ async function isChildSession(ctx, sessionID) {
   return Boolean(session?.parentID);
 }
 
-export async function registerSessionInit(ctx, aliases, { offer = true } = {}) {
+export async function registerSessionInit(ctx, aliases, { offer = true, preloaded = "" } = {}) {
   const readSucceeded = aliases !== undefined;
   const aliasBlock = readSucceeded ? buildAliasBlock(aliases) : "";
   const state = readSucceeded ? classifyAliases(aliases) : undefined;
@@ -462,7 +493,7 @@ export async function registerSessionInit(ctx, aliases, { offer = true } = {}) {
       if (hasMarker) return;
       if (await isChildSession(ctx, event.sessionID)) return;
 
-      const blocks = [aliasBlock];
+      const blocks = [preloaded, aliasBlock];
       if (canOffer) {
         const key = dismissalKey(state);
         const dismissed = typeof ctx.storage?.get === "function" && Boolean(await ctx.storage.get(key));
@@ -492,9 +523,10 @@ export default {
   async setup(ctx) {
     const options = ctx?.options ?? {};
 
+    let effectiveSkills;
     if (typeof ctx?.skill?.transform === "function") {
       try {
-        await registerSkills(ctx);
+        effectiveSkills = await registerSkills(ctx);
       } catch (error) {
         warn("skill registration failed", error);
       }
@@ -527,8 +559,18 @@ export default {
           warn("failed to load git aliases", error);
         }
 
+        let preloaded = "";
         try {
-          await registerSessionInit(ctx, aliases, { offer: options.gitAliases?.offer !== false });
+          preloaded = buildPreloadedSkillsBlock(effectiveSkills ?? loadPreloadedSkills());
+        } catch (error) {
+          warn("failed to load preloaded skills", error);
+        }
+
+        try {
+          await registerSessionInit(ctx, aliases, {
+            offer: options.gitAliases?.offer !== false,
+            preloaded,
+          });
         } catch (error) {
           warn("session bootstrap registration failed", error);
         }
