@@ -67,6 +67,8 @@ function createContext({
   sessionCompact,
   omitSessionCompact = false,
   deferSkillTransform = false,
+  skillList,
+  omitSkillList = false,
 } = {}) {
   const skills = [...existingSkills];
   const mcp = new Map(Object.entries(existingMcp));
@@ -105,11 +107,16 @@ function createContext({
     },
     location,
     skill: {
-      async list() {
-        skillListCalls += 1;
-        while (pendingSkillTransforms.length > 0) applySkillTransform(pendingSkillTransforms.shift());
-        return { location: { directory: "/tmp" }, data: skills };
-      },
+      ...(omitSkillList
+        ? {}
+        : {
+            async list() {
+              skillListCalls += 1;
+              while (pendingSkillTransforms.length > 0) applySkillTransform(pendingSkillTransforms.shift());
+              if (skillList) return skillList(skills);
+              return { location: { directory: "/tmp" }, data: skills };
+            },
+          }),
       async transform(callback) {
         skillTransformCalls += 1;
         if (deferSkillTransform) pendingSkillTransforms.push(callback);
@@ -632,6 +639,168 @@ test("preloads effective skill bodies when skill transforms apply after setup", 
   for (const id of PRELOADED_SKILL_IDS) {
     assert.ok(bootstrap.includes(`<preloaded_skill id="${id}">`));
     assert.ok(bootstrap.includes(skillBody(id)));
+  }
+});
+
+test("preloads an existing skill override when skill transforms apply after setup", async () => {
+  const existing = {
+    id: "hemingway",
+    name: "Custom",
+    description: "Custom description",
+    path: "/custom/SKILL.md",
+    content: "CUSTOM HEMINGWAY BODY",
+  };
+  const { ctx, getContextHook } = createContext({ deferSkillTransform: true, existingSkills: [existing] });
+  await plugin.setup(ctx);
+
+  const event = {
+    sessionID: "ses_1",
+    messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }],
+  };
+  await getContextHook()(event);
+
+  const bootstrap = event.messages[0].content[0].text;
+  assert.ok(bootstrap.includes("CUSTOM HEMINGWAY BODY"));
+  assert.equal(bootstrap.includes(skillBody("hemingway")), false);
+  assert.ok(bootstrap.includes(skillBody("using-xenoterracide-agent-skills")));
+});
+
+test("omits and warns for a missing registry preloaded skill", async () => {
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    const { ctx, getContextHook } = createContext({
+      deferSkillTransform: true,
+      skillList: (skills) => ({
+        location: { directory: "/tmp" },
+        data: skills.filter((skill) => skill.id !== "hemingway"),
+      }),
+    });
+    await plugin.setup(ctx);
+
+    const event = {
+      sessionID: "ses_1",
+      messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }],
+    };
+    await getContextHook()(event);
+
+    const bootstrap = event.messages[0].content[0].text;
+    assert.ok(bootstrap.includes('<preloaded_skill id="using-xenoterracide-agent-skills">'));
+    assert.equal(bootstrap.includes('<preloaded_skill id="hemingway">'), false);
+    assert.equal(bootstrap.includes(skillBody("hemingway")), false);
+    assert.ok(warnings.some(([message]) => message.includes("skipping missing preloaded skill: hemingway")));
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+test("omits and warns for a malformed registry preloaded skill", async () => {
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    const { ctx, getContextHook } = createContext({
+      deferSkillTransform: true,
+      skillList: (skills) => ({
+        location: { directory: "/tmp" },
+        data: skills.map((skill) => (skill.id === "hemingway" ? { ...skill, content: "   " } : skill)),
+      }),
+    });
+    await plugin.setup(ctx);
+
+    const event = {
+      sessionID: "ses_1",
+      messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }],
+    };
+    await getContextHook()(event);
+
+    const bootstrap = event.messages[0].content[0].text;
+    assert.ok(bootstrap.includes('<preloaded_skill id="using-xenoterracide-agent-skills">'));
+    assert.equal(bootstrap.includes('<preloaded_skill id="hemingway">'), false);
+    assert.equal(bootstrap.includes(skillBody("hemingway")), false);
+    assert.ok(warnings.some(([message]) => message.includes("skipping malformed preloaded skill: hemingway")));
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+test("falls back to bundled preloaded skills when skill listing is unavailable", async () => {
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    const { ctx, getContextHook } = createContext({ omitSkillList: true });
+    await plugin.setup(ctx);
+
+    const event = {
+      sessionID: "ses_1",
+      messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }],
+    };
+    await getContextHook()(event);
+
+    const bootstrap = event.messages[0].content[0].text;
+    for (const id of PRELOADED_SKILL_IDS) {
+      assert.ok(bootstrap.includes(`<preloaded_skill id="${id}">`));
+      assert.ok(bootstrap.includes(skillBody(id)));
+    }
+    assert.ok(warnings.some(([message]) => message.includes("skill list unavailable")));
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+test("falls back to bundled preloaded skills when skill listing fails", async () => {
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    const { ctx, getContextHook } = createContext({
+      skillList: () => {
+        throw new Error("list failed");
+      },
+    });
+    await plugin.setup(ctx);
+
+    const event = {
+      sessionID: "ses_1",
+      messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }],
+    };
+    await getContextHook()(event);
+
+    const bootstrap = event.messages[0].content[0].text;
+    for (const id of PRELOADED_SKILL_IDS) {
+      assert.ok(bootstrap.includes(`<preloaded_skill id="${id}">`));
+      assert.ok(bootstrap.includes(skillBody(id)));
+    }
+    assert.ok(warnings.some(([message]) => message.includes("failed to list effective skills")));
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+test("falls back to bundled preloaded skills for an unrecognized skill list response", async () => {
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    const { ctx, getContextHook } = createContext({ skillList: () => ({ data: "unexpected" }) });
+    await plugin.setup(ctx);
+
+    const event = {
+      sessionID: "ses_1",
+      messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }],
+    };
+    await getContextHook()(event);
+
+    const bootstrap = event.messages[0].content[0].text;
+    for (const id of PRELOADED_SKILL_IDS) {
+      assert.ok(bootstrap.includes(`<preloaded_skill id="${id}">`));
+      assert.ok(bootstrap.includes(skillBody(id)));
+    }
+    assert.ok(warnings.some(([message]) => message.includes("unrecognized skill list response")));
+  } finally {
+    console.warn = originalWarn;
   }
 });
 

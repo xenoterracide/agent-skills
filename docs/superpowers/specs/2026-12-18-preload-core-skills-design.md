@@ -73,9 +73,12 @@ cost.
 - both skills remain registered with their existing IDs;
 - an existing skill ID wins and its content is what preloads;
 - deferred skill transforms applied after `setup` still preload both bodies;
+- missing or malformed registry skills warn and omit only their body;
+- unavailable, failing, or unrecognized skill listing falls back to bundled
+  files and warns;
 - existing marker, child-session, and `sessionInit: false` behavior holds;
-- a missing, malformed, or empty preloaded skill warns without breaking the
-  bootstrap.
+- a missing, malformed, or empty bundled preloaded skill warns without
+  breaking the bootstrap.
 
 ## Verification
 
