@@ -50,7 +50,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 - Consumes: existing `ctx.tool.transform` registration pattern in `registerInstallTool`.
 - Produces: `compact_session` tool with an empty object input schema and an `execute(input, context)` that calls `ctx.session.compact({ sessionID: context.sessionID })` and returns `{ content }`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Add a `sessionCompact` option to `createContext` that records calls in `compactCalls` and returns `{ status: "queued" }` by default. Add tests:
 
@@ -86,13 +86,13 @@ test("compact_session reports a failure without crashing the plugin", async () =
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `node --test --test-name-pattern="compact_session" scripts/opencode-plugin.test.mjs`
 
 Expected: FAIL because the tool is not registered.
 
-- [ ] **Step 3: Implement `compact_session` registration**
+- [x] **Step 3: Implement `compact_session` registration**
 
 In `index.js`:
 
@@ -101,13 +101,13 @@ In `index.js`:
 - Add `registerCompactTool(ctx)` using the same `ctx.tool.transform` guard, existing-tool check, and warn-on-error pattern as `registerInstallTool`.
 - In `setup`, inside `if (options.sessionInit !== false)`, call `await registerCompactTool(ctx);` beside `registerInstallTool`.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `node --test scripts/opencode-plugin.test.mjs`
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add index.js scripts/opencode-plugin.test.mjs
@@ -126,7 +126,7 @@ git commit -m "feat(plugin): add compact_session tool"
 - Consumes: `BOOTSTRAP_MARKER`, `buildSessionBootstrap`, `registerSessionInit`.
 - Produces: marker detection that ignores text parts beginning with `<conversation-checkpoint>` while counting markers in other parts.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Add:
 
@@ -176,23 +176,23 @@ test("does not duplicate the bootstrap on a checkpoint event", async () => {
 
 Import `BOOTSTRAP_MARKER` from `../index.js`.
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `node --test --test-name-pattern="checkpoint" scripts/opencode-plugin.test.mjs`
 
 Expected: FAIL because the checkpoint marker suppresses the bootstrap.
 
-- [ ] **Step 3: Implement checkpoint-aware marker detection**
+- [x] **Step 3: Implement checkpoint-aware marker detection**
 
 In `index.js`, add helpers that normalize message content to text parts and treat a text part beginning with `<conversation-checkpoint>` as checkpoint content. Replace the inline marker scan in `registerSessionInit` with the helper so checkpoint parts do not count as bootstrap markers.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `node --test scripts/opencode-plugin.test.mjs`
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add index.js scripts/opencode-plugin.test.mjs
@@ -215,7 +215,7 @@ git commit -m "feat(plugin): reload preloaded skills after compaction"
 - Consumes: `compact_session` tool from Task 1 and post-compaction reload from Task 2.
 - Produces: refine and implement phase instructions that commit the spec and plan, call `compact_session` on success, and end with a handoff.
 
-- [ ] **Step 1: Write failing static tests**
+- [x] **Step 1: Write failing static tests**
 
 In `scripts/phase-skill-content.test.ts`, add required phrases to the phase contracts and assert ordering:
 
@@ -246,13 +246,13 @@ Pin `spec commit < move < compact_session`. For `implement`, add:
 
 Pin `plan commit < compact_session` and assert `skills/retrospective/SKILL.md` does not contain `compact_session`.
 
-- [ ] **Step 2: Run static tests to verify they fail**
+- [x] **Step 2: Run static tests to verify they fail**
 
 Run: `pnpm exec vitest run scripts/phase-skill-content.test.ts`
 
 Expected: FAIL on the new skill requirements.
 
-- [ ] **Step 3: Update the skills and docs**
+- [x] **Step 3: Update the skills and docs**
 
 Update `skills/refine/SKILL.md` step 4 to write, commit, and link the agreed spec under `docs/superpowers/specs/`, then move to `tracker.statuses.ready`. Add step 5 to call `compact_session` after success and end with the handoff naming the ticket key, `implement`, and the design note path.
 
@@ -260,17 +260,17 @@ Update `skills/implement/SKILL.md` step 1 to read the linked design note. Add a 
 
 Update `README.md` and `AGENTS.md` to describe `compact_session` and post-compaction reload.
 
-- [ ] **Step 4: Run static tests to verify they pass**
+- [x] **Step 4: Run static tests to verify they pass**
 
 Run: `pnpm exec vitest run scripts/phase-skill-content.test.ts scripts/skill-content.test.ts`
 
 Expected: PASS.
 
-- [ ] **Step 5: Ask the maintainer about the version bump**
+- [x] **Step 5: Ask the maintainer about the version bump**
 
 Ask whether to bump the CalVer version in `.kimi-plugin/plugin.json` and `package.json` and regenerate `skills/index.json` before opening the PR. Apply the answer.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add skills/refine/SKILL.md skills/implement/SKILL.md scripts/phase-skill-content.test.ts scripts/skill-content.test.ts README.md AGENTS.md docs/superpowers/specs/2026-12-18-phase-handoff-compaction-design.md docs/superpowers/plans/2026-12-18-phase-handoff-compaction.md
