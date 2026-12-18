@@ -395,6 +395,30 @@ export function buildPreloadedSkillsBlock(skills = []) {
   ].join("\n");
 }
 
+function extractSkillList(response) {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  return undefined;
+}
+
+export async function loadEffectivePreloadedSkills(ctx) {
+  if (typeof ctx?.skill?.list !== "function") return undefined;
+  try {
+    const listed = extractSkillList(await ctx.skill.list());
+    if (!listed) return undefined;
+    const byId = new Map(listed.map((skill) => [skill?.id, skill]));
+    return PRELOADED_SKILL_IDS.map((id) => byId.get(id)).filter(Boolean);
+  } catch (error) {
+    warn("failed to list effective skills", error);
+    return undefined;
+  }
+}
+
+export async function resolvePreloadedSkillsBlock(ctx, { useRegistry = true } = {}) {
+  const effective = useRegistry ? await loadEffectivePreloadedSkills(ctx) : undefined;
+  return buildPreloadedSkillsBlock(effective ?? loadPreloadedSkills());
+}
+
 export async function registerSkills(ctx, skillsDirectory = DEFAULT_SKILLS_DIRECTORY) {
   const entries = readdirSync(skillsDirectory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
@@ -412,7 +436,6 @@ export async function registerSkills(ctx, skillsDirectory = DEFAULT_SKILLS_DIREC
     }
   }
 
-  const preloaded = [];
   await ctx.skill.transform((editor) => {
     for (const skill of skills) {
       try {
@@ -422,12 +445,7 @@ export async function registerSkills(ctx, skillsDirectory = DEFAULT_SKILLS_DIREC
         warn(`skill "${skill.id}" rejected by OpenCode`, error);
       }
     }
-    for (const id of PRELOADED_SKILL_IDS) {
-      const effective = editor.get(id);
-      if (effective) preloaded.push(effective);
-    }
   });
-  return preloaded;
 }
 
 export const JAVA_PROJECT_MARKERS = [
@@ -550,7 +568,8 @@ export async function registerSessionInit(ctx, aliases, { offer = true, preloade
       if (hasBootstrapMarker(event.messages)) return;
       if (await isChildSession(ctx, event.sessionID)) return;
 
-      const blocks = [preloaded, aliasBlock];
+      const preloadedBlock = typeof preloaded === "function" ? await preloaded() : preloaded;
+      const blocks = [preloadedBlock, aliasBlock];
       if (canOffer) {
         const key = dismissalKey(state);
         const dismissed = typeof ctx.storage?.get === "function" && Boolean(await ctx.storage.get(key));
@@ -580,10 +599,11 @@ export default {
   async setup(ctx) {
     const options = ctx?.options ?? {};
 
-    let effectiveSkills;
+    let registrationAvailable = false;
     if (typeof ctx?.skill?.transform === "function") {
       try {
-        effectiveSkills = await registerSkills(ctx);
+        await registerSkills(ctx);
+        registrationAvailable = true;
       } catch (error) {
         warn("skill registration failed", error);
       }
@@ -616,17 +636,19 @@ export default {
           warn("failed to load git aliases", error);
         }
 
-        let preloaded = "";
-        try {
-          preloaded = buildPreloadedSkillsBlock(effectiveSkills ?? loadPreloadedSkills());
-        } catch (error) {
-          warn("failed to load preloaded skills", error);
-        }
+        let preloaded;
+        const resolvePreloaded = () => {
+          preloaded ??= resolvePreloadedSkillsBlock(ctx, { useRegistry: registrationAvailable }).catch((error) => {
+            warn("failed to load preloaded skills", error);
+            return "";
+          });
+          return preloaded;
+        };
 
         try {
           await registerSessionInit(ctx, aliases, {
             offer: options.gitAliases?.offer !== false,
-            preloaded,
+            preloaded: resolvePreloaded,
           });
         } catch (error) {
           warn("session bootstrap registration failed", error);

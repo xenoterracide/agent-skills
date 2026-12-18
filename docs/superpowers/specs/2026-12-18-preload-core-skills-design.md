@@ -54,9 +54,11 @@ cost.
   not trigger a duplicate load.
 - Change `hemingway`'s "Invoke this skill" line to "Apply this skill" so the
   inlined copy does not contradict the preload notice.
-- Read the skill bodies through the same parser as skill registration. Preload
-  the effective registry content when an existing skill ID wins. Fall back to
-  bundled files only when registration is unavailable.
+- Read the skill bodies through the same parser as skill registration. Resolve
+  the effective registry on the first context hook through `ctx.skill.list()`.
+  OpenCode applies skill transforms after `setup`. Preload the effective
+  registry content when an existing skill ID wins. Fall back to bundled files
+  only when registration or listing is unavailable.
 - A missing, malformed, or empty preloaded skill warns and omits its body. The
   rest of the bootstrap still injects. The plugin never throws into OpenCode.
 - Keep the git alias block and install offer in the bootstrap before the closing
@@ -70,6 +72,7 @@ cost.
 - the bootstrap does not tell the agent to invoke either skill;
 - both skills remain registered with their existing IDs;
 - an existing skill ID wins and its content is what preloads;
+- deferred skill transforms applied after `setup` still preload both bodies;
 - existing marker, child-session, and `sessionInit: false` behavior holds;
 - a missing, malformed, or empty preloaded skill warns without breaking the
   bootstrap.
