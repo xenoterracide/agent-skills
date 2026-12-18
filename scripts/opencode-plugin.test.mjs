@@ -11,16 +11,20 @@ import test from "node:test";
 
 import plugin, {
   DEFAULT_SKILLS_DIRECTORY,
+  PRELOADED_SKILL_IDS,
   REVIEW_COMMAND_FILE,
   appendCommandArguments,
   buildAliasBlock,
   buildInstallOffer,
+  buildPreloadedSkillsBlock,
   classifyAliases,
   curatedFingerprint,
   dismissalKey,
   isJavaProject,
+  loadPreloadedSkills,
   offerFingerprint,
   parseGitAliasOutput,
+  parseSkillFile,
   readGitAliases,
   registerReviewCommand,
 } from "../index.js";
@@ -205,6 +209,11 @@ function createProjectDirectory(files = []) {
   const directory = mkdtempSync(join(tmpdir(), "agent-skills-project-"));
   for (const file of files) writeFileSync(join(directory, file), "");
   return directory;
+}
+
+function skillBody(id) {
+  const path = join(DEFAULT_SKILLS_DIRECTORY, id, "SKILL.md");
+  return parseSkillFile(path, readFileSync(path, "utf8")).content.trim();
 }
 
 test("registers every bundled skill", async () => {
@@ -513,7 +522,7 @@ test("isJavaProject recognizes build files and wrappers", () => {
   }
 });
 
-test("injects the using-xenoterracide-agent-skills bootstrap once", async () => {
+test("preloads core skill bodies once in the bootstrap", async () => {
   const { ctx, getContextHook } = createContext();
   await plugin.setup(ctx);
 
@@ -525,8 +534,12 @@ test("injects the using-xenoterracide-agent-skills bootstrap once", async () => 
   await getContextHook()(event);
 
   const text = event.messages[0].content[0].text;
-  assert.equal(text.includes("xenoterracide-agent-skills/using-xenoterracide-agent-skills"), true);
-  assert.equal(text.includes("`using-xenoterracide-agent-skills`"), true);
+  assert.ok(text.includes("The following skills are preloaded for this session. Do not invoke them again."));
+  for (const id of PRELOADED_SKILL_IDS) {
+    assert.ok(text.includes(`<preloaded_skill id="${id}">`));
+    assert.ok(text.includes(skillBody(id)));
+  }
+  assert.equal(text.includes("At the start of this session, before taking any other action, invoke"), false);
   assert.equal(
     event.messages[0].content.filter((part) =>
       part.text.includes("xenoterracide-agent-skills/using-xenoterracide-agent-skills"),
@@ -555,6 +568,7 @@ test("skips the bootstrap when the marker already exists", async () => {
 
   assert.equal(event.messages[0].content.length, 1);
   assert.equal(event.messages[0].content[0].text, text);
+  assert.equal(event.messages[0].content[0].text.includes("<preloaded_skill"), false);
 });
 
 test("does not look up the session when the marker already exists", async () => {
@@ -571,6 +585,7 @@ test("does not look up the session when the marker already exists", async () => 
   await getContextHook()(event);
 
   assert.equal(lookups, 0);
+  assert.equal(event.messages[0].content[0].text.includes("<preloaded_skill"), false);
 });
 
 test("preserves string user content when injecting the bootstrap", async () => {
@@ -629,15 +644,44 @@ test("keeps injected blocks inside the importance wrapper", async () => {
 
   const bootstrap = event.messages[0].content[0].text;
   const open = bootstrap.indexOf("<EXTREMELY_IMPORTANT>");
+  const preloaded = bootstrap.indexOf('<preloaded_skill id="using-xenoterracide-agent-skills">');
   const aliases = bootstrap.indexOf("Git aliases:");
   const offer = bootstrap.indexOf("Install git aliases:");
   const close = bootstrap.indexOf("</EXTREMELY_IMPORTANT>");
   assert.ok(open > -1);
-  assert.ok(open < aliases);
+  assert.ok(open < preloaded);
+  assert.ok(preloaded < aliases);
   assert.ok(aliases < close);
   assert.ok(offer > open);
   assert.ok(offer < close);
   assert.ok(bootstrap.indexOf("Use these aliases for every matching git command.") < close);
+});
+
+test("loads only readable preloaded skills and warns on bad files", () => {
+  const directory = mkdtempSync(join(tmpdir(), "agent-skills-preload-"));
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    mkdirSync(join(directory, "using-xenoterracide-agent-skills"));
+    writeFileSync(join(directory, "using-xenoterracide-agent-skills", "SKILL.md"), "no frontmatter\n");
+    mkdirSync(join(directory, "hemingway"));
+    writeFileSync(join(directory, "hemingway", "SKILL.md"), "---\nname: hemingway\ndescription: Style\n---\nBody\n");
+
+    const skills = loadPreloadedSkills(directory);
+    assert.deepEqual(
+      skills.map((skill) => skill.id),
+      ["hemingway"],
+    );
+    assert.equal(warnings.length, 1);
+  } finally {
+    console.warn = originalWarn;
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("builds an empty preloaded block when no skills load", () => {
+  assert.equal(buildPreloadedSkillsBlock([]), "");
 });
 
 test("injects git aliases from git config before the first user text", async () => {
@@ -763,7 +807,7 @@ test("injects no alias block when git has no aliases", async () => {
   };
   await getContextHook()(event);
 
-  assert.equal(event.messages[0].content[0].text.includes("Git aliases:"), false);
+  assert.equal(event.messages[0].content[0].text.includes("Use these aliases for every matching git command."), false);
 });
 
 test("warns once and injects no aliases when git config fails", async () => {
@@ -782,7 +826,10 @@ test("warns once and injects no aliases when git config fails", async () => {
     await assert.doesNotReject(() => getContextHook()(event));
 
     assert.equal(warnings.length, 1);
-    assert.equal(event.messages[0].content[0].text.includes("Git aliases:"), false);
+    assert.equal(
+      event.messages[0].content[0].text.includes("Use these aliases for every matching git command."),
+      false,
+    );
     assert.equal(event.messages[0].content[0].text.includes("Install git aliases:"), false);
   } finally {
     console.warn = originalWarn;
@@ -808,7 +855,7 @@ test("warns once and injects no offers when the alias runner throws", async () =
 
     assert.equal(warnings.length, 1);
     const bootstrap = event.messages[0].content[0].text;
-    assert.equal(bootstrap.includes("Git aliases:"), false);
+    assert.equal(bootstrap.includes("Use these aliases for every matching git command."), false);
     assert.equal(bootstrap.includes("Install git aliases:"), false);
   } finally {
     console.warn = originalWarn;
