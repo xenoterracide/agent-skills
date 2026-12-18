@@ -65,6 +65,7 @@ function createContext({
   commandTransformThrows = false,
   location,
   sessionCompact,
+  omitSessionCompact = false,
 } = {}) {
   const skills = [...existingSkills];
   const mcp = new Map(Object.entries(existingMcp));
@@ -140,11 +141,13 @@ function createContext({
         prompts.push(input);
         return undefined;
       },
-      async compact(input) {
-        compactCalls.push(input);
-        if (sessionCompact) return sessionCompact(input);
-        return { status: "queued" };
-      },
+      compact: omitSessionCompact
+        ? undefined
+        : async (input) => {
+            compactCalls.push(input);
+            if (sessionCompact) return sessionCompact(input);
+            return { status: "queued" };
+          },
     },
     tool: {
       async transform(callback) {
@@ -384,6 +387,24 @@ test("compact_session reports a failure without crashing the plugin", async () =
   const tool = getTool("compact_session");
 
   await assert.rejects(() => tool.execute({}, { sessionID: "ses_1" }), /compaction failed/);
+  assert.ok(getTool("install_git_aliases"));
+});
+
+test("compact_session requires a session context", async () => {
+  const { ctx, getTool } = createContext();
+  await plugin.setup(ctx);
+  const tool = getTool("compact_session");
+
+  await assert.rejects(() => tool.execute({}, {}), /session ID is required/);
+  assert.ok(getTool("install_git_aliases"));
+});
+
+test("compact_session reports when compaction is unavailable", async () => {
+  const { ctx, getTool } = createContext({ omitSessionCompact: true });
+  await plugin.setup(ctx);
+  const tool = getTool("compact_session");
+
+  await assert.rejects(() => tool.execute({}, { sessionID: "ses_1" }), /compaction is unavailable/);
   assert.ok(getTool("install_git_aliases"));
 });
 

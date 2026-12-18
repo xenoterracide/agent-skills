@@ -109,6 +109,8 @@ it("pins the refine phase contract", () => {
   expectOrdered("refine", [
     "Stop when all outstanding questions have been answered",
     "Write the agreed spec under `docs/superpowers/specs/`",
+    "and commit it",
+    "Link it from the issue description",
     "Move the issue to `tracker.statuses.ready`",
     "After the spec commit and move succeed, call `compact_session`",
   ]);
@@ -119,7 +121,9 @@ it("pins the implement phase contract", () => {
   expectOrdered("implement", [
     "Stop unless the issue is in",
     "When the description links no plan",
+    "write one with `writing-plans` and commit it under `docs/superpowers/plans/`",
     "When the description links no design note",
+    "write one under `docs/superpowers/specs/` and commit it",
     "Move the issue to `tracker.statuses.building`",
     "On successful completion of the plan, call `compact_session`",
   ]);
