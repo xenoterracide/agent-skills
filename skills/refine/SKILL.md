@@ -34,10 +34,12 @@ This skill owns the `refine phase` and the `tracker.statuses.refining` role.
    spec under `docs/superpowers/specs/` and commit it. Link it from the issue
    description. Move the issue to `tracker.statuses.ready`. Use the
    `jira-workflow` move rule.
-5. After the spec commit and move succeed, call `compact_session`. End with the
-   handoff: ticket key, next phase (`implement`), and design note path. Do not
-   copy the full spec. Do not compact after a stop, blocked state, or failed
-   precondition. Do not invoke the next phase; the caller names it.
+5. After the spec commit and move succeed, call `compact_session` when the tool
+   is available. If it is unavailable, skip compaction and continue to the
+   handoff. End with the handoff: ticket key, next phase (`implement`), and
+   design note path. Do not copy the full spec. Do not compact after a stop,
+   blocked state, or failed precondition. Do not invoke the next phase; the
+   caller names it.
 
 ## Non-goals
 

@@ -75,8 +75,8 @@ project `opencode.json`:
 bootstrap, alias block, offer, and tools.
 
 `compact_session` queues compaction for the current session. The `refine` and
-`implement` skills call it on successful completion. Root-session compaction
-reloads both preloaded skill bodies.
+`implement` skills call it on successful completion when the tool is available.
+Root-session compaction reloads both preloaded skill bodies.
 
 `javadocs` defaults to `auto`: it registers only when the directory OpenCode is
 opened in contains `pom.xml`, `build.gradle(.kts)`, `settings.gradle(.kts)`,

@@ -35,11 +35,15 @@ Measured on November 2026 usage:
 - Register `compact_session` beside `install_git_aliases` while `sessionInit`
   is not false. `sessionInit: false` registers no tools or hook and reads no
   preloaded skills.
-- `refine` calls `compact_session` only after all questions are answered, the
-  agreed spec is committed under `docs/superpowers/specs/` and linked from the
-  issue description, and the issue moves to `tracker.statuses.ready`.
-- `implement` calls `compact_session` only on successful completion of the
-  plan. Do not compact after a stop, blocked state, or failed precondition.
+- `refine` calls `compact_session` only when the tool is available, after all
+  questions are answered, the agreed spec is committed under
+  `docs/superpowers/specs/` and linked from the issue description, and the
+  issue moves to `tracker.statuses.ready`.
+- `implement` calls `compact_session` only when the tool is available, on
+  successful completion of the plan. Do not compact after a stop, blocked
+  state, or failed precondition. When the tool is unavailable, such as under
+  `sessionInit: false`, manual installs, or runtimes that do not register it,
+  skip compaction and continue to the handoff.
 - During implementation, write the design note under `docs/superpowers/specs/`
   when the description links none and the plan under `docs/superpowers/plans/`
   when the description links none. Commit both and link them from the

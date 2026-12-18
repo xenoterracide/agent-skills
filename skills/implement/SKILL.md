@@ -41,11 +41,12 @@ This skill owns the `implement phase` and the `tracker.statuses.building` role.
 6. Work the plan. Use `jira-workflow` for tracker operations. Create Subtasks
    only when the plan says the work spans sessions or ships as multiple PRs.
    Do not create write-only Subtask batches that mirror the plan.
-7. On successful completion of the plan, call `compact_session`. End with the
-   handoff: ticket key, next phase (`retrospective`), design note path, and
-   plan path. Do not copy the full spec. Do not compact after a stop, blocked
-   state, or failed precondition. Do not invoke the next phase; the caller
-   names it.
+7. On successful completion of the plan, call `compact_session` when the tool
+   is available. If it is unavailable, skip compaction and continue to the
+   handoff. End with the handoff: ticket key, next phase (`retrospective`),
+   design note path, and plan path. Do not copy the full spec. Do not compact
+   after a stop, blocked state, or failed precondition. Do not invoke the
+   next phase; the caller names it.
 
 ## Non-goals
 
