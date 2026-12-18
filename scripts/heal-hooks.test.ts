@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -26,11 +26,16 @@ const awaitLock = (lock: string): void => {
 
 const skipsWhenLockHeld = (): void => {
   const fixture = makeFixture({ markers: [".tool-versions"] });
-  const lock = join(fixture.gitDir, "heal.lock");
+  const state = join(fixture.root, "state");
+  mkdirSync(join(state, "heal"), { recursive: true });
+  const lock = join(state, "heal", "lock");
   const holder = spawn("flock", [lock, "sleep", "30"], { stdio: "ignore", env: { PATH: process.env.PATH } });
   try {
     awaitLock(lock);
-    const result = runHeal(fixture, { withFlock: true, extra: { HEAL_LOCK_WAIT: "0" } });
+    const result = runHeal(fixture, {
+      withFlock: true,
+      extra: { HEAL_LOCK_WAIT: "0", XDG_STATE_HOME: state },
+    });
     expect(result.status).toBe(0);
     expect(result.stderr.toString()).toMatch(/skipping/);
     expect(readLog(fixture, "asdf")).toBeUndefined();
@@ -44,20 +49,22 @@ const healsWithoutFlockOnPath = (): void => {
   withFixture({ markers: [".tool-versions"] }, (fixture) => {
     const result = runHeal(fixture);
     expect(result.status).toBe(0);
-    expect(readLog(fixture, "asdf")).toBe("install");
+    expect(readLog(fixture, "asdf")).toBe("install\ncurrent");
     expect(readLog(fixture, "git")).toBe(HOOKS_PATH);
   });
 };
 
 const healsWithoutTheLock = (): void => {
   const fixture = makeFixture({ markers: [".tool-versions"] });
-  chmodSync(fixture.gitDir, 0o555);
+  const state = join(fixture.root, "state");
+  mkdirSync(state);
+  chmodSync(state, 0o555);
   try {
-    const result = runHeal(fixture, { withFlock: true });
+    const result = runHeal(fixture, { withFlock: true, extra: { XDG_STATE_HOME: state } });
     expect(result.status).toBe(0);
-    expect(readLog(fixture, "asdf")).toBe("install");
+    expect(readLog(fixture, "asdf")).toBe("install\ncurrent");
   } finally {
-    chmodSync(fixture.gitDir, 0o755);
+    chmodSync(state, 0o755);
     rmSync(fixture.root, { recursive: true, force: true });
   }
 };
@@ -84,7 +91,7 @@ const healsFromSubdirectory = (): void => {
     mkdirSync(docs);
     const result = runHeal(fixture, { cwd: docs });
     expect(result.status).toBe(0);
-    expect(readLog(fixture, "asdf")).toBe("install");
+    expect(readLog(fixture, "asdf")).toBe("install\ncurrent");
     expect(readLog(fixture, "pnpm")).toBe("install --frozen-lockfile --reporter=silent");
   });
 };
@@ -145,7 +152,7 @@ const healsOncePerCheckout = (): void => {
     commitMarkers(fixture, "v2", "change");
     const checkout = fixture.git("checkout", "-q", "HEAD~1");
     expect(checkout.status, checkout.stderr.toString()).toBe(0);
-    expect(readLog({ log: fixture.log }, "asdf")).toBe("install");
+    expect(readLog({ log: fixture.log }, "asdf")).toBe("install\ncurrent");
   } finally {
     rmSync(fixture.root, { recursive: true, force: true });
   }

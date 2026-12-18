@@ -24,7 +24,6 @@ directory doubles as an OpenCode-compatible HTTP skill catalog.
 
 ## Source of Truth
 
-<<<<<<< before updating
 | For                                  | See                                                                                    |
 | ------------------------------------ | -------------------------------------------------------------------------------------- |
 | Install, update, usage, contribution | `README.md` (read this first)                                                          |
@@ -41,6 +40,8 @@ directory doubles as an OpenCode-compatible HTTP skill catalog.
 | Toolchain healing                    | `.config/git/hooks/heal.sh`                                                            |
 | Renovate config                      | `.github/renovate.json5`                                                               |
 | Template source, copier answers      | [base-template](https://github.com/xenoterracide/base-template), `.copier-answers.yml` |
+| Agent project config                 | `.config/agent/project.yaml`                                                           |
+| Design decisions                     | `docs/superpowers/specs/`                                                              |
 
 ## Build and Test
 
@@ -216,7 +217,9 @@ when creating new files:
   intentionally dependency-free so Git and local-directory installs work.
 - Keep `.opencode/opencode.json` limited to `./skills`.
 - Pull template changes by hand with `uvx copier update --trust`. Keep both
-  sides when a conflict appears. Never accept one whole side.
+  sides when a conflict appears. Never accept one whole side. Read
+  `docs/superpowers/specs/2026-11-05-update-contract-design.md` before
+  resolving conflicts.
 
 ## Worktrees
 
@@ -241,16 +244,6 @@ in `using-xenoterracide-agent-skills`.
   `ghb pr sync` is safe routine sync.
 - **No secrets**: This repository contains no credentials or private
   configuration.
-=======
-- Template: `copier.yaml` in [xenoterracide/base-template](https://github.com/xenoterracide/base-template)
-- Answers: `.copier-answers.yml` in this repo
-- Agent project config: `.config/agent/project.yaml` — tracker facts for agent workflows.
-- Design decisions: `docs/superpowers/specs/` — read
-  `2026-11-05-update-contract-design.md` before resolving `.rej` conflicts.
-- Updates: `uvx copier update --trust` refreshes from template
-- Hooks heal the toolchain: `.envrc`, `contribute`, and the post hooks call
-  `.config/git/hooks/heal.sh`. A failed heal never breaks a checkout.
->>>>>>> after updating
 
 ## License
 
