@@ -39,10 +39,12 @@ Then start a new session (`/new`) for skills to activate.
 OpenCode V2 can load this repository as a plugin. The plugin:
 
 - registers every skill in `skills/`;
+- registers `compact_session` and `install_git_aliases` tools;
 - registers the `javadocs` MCP server in Java projects when no `javadocs` entry
   exists;
-- injects a one-time bootstrap with the `using-xenoterracide-agent-skills` and
-  `hemingway` skill bodies into the first user message.
+- injects a bootstrap with the `using-xenoterracide-agent-skills` and
+  `hemingway` skill bodies into the first user message, and reloads both after
+  root-session compaction.
 
 Install it globally:
 
@@ -70,7 +72,11 @@ project `opencode.json`:
 ```
 
 `sessionInit` defaults to `true`. Set `sessionInit: false` to skip the
-bootstrap.
+bootstrap, alias block, offer, and tools.
+
+`compact_session` queues compaction for the current session. The `refine` and
+`implement` skills call it on successful completion when the tool is available.
+Root-session compaction reloads both preloaded skill bodies.
 
 `javadocs` defaults to `auto`: it registers only when the directory OpenCode is
 opened in contains `pom.xml`, `build.gradle(.kts)`, `settings.gradle(.kts)`,
@@ -114,7 +120,7 @@ Set `gitAliases.offer: false` to skip the offer:
 The agent must ask for confirmation before calling `install_git_aliases`. The
 tool writes curated aliases to global git config. Overwriting an existing alias
 needs separate confirmation that names the alias and accepts its curated value.
-`sessionInit: false` disables the aliases block, the offer, and the tool.
+`sessionInit: false` disables the aliases block, the offer, and both tools.
 
 You only need one OpenCode install path. If the HTTP catalog below is also
 configured, the plugin skips skill IDs that already exist.

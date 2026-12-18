@@ -10,6 +10,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 import plugin, {
+  BOOTSTRAP_MARKER,
   DEFAULT_SKILLS_DIRECTORY,
   PRELOADED_SKILL_IDS,
   REVIEW_COMMAND_FILE,
@@ -63,6 +64,8 @@ function createContext({
   rejectSkillIDs = [],
   commandTransformThrows = false,
   location,
+  sessionCompact,
+  omitSessionCompact = false,
 } = {}) {
   const skills = [...existingSkills];
   const mcp = new Map(Object.entries(existingMcp));
@@ -70,6 +73,7 @@ function createContext({
   const commands = [];
   const prompts = [];
   const storageReads = [];
+  const compactCalls = [];
   let contextHook;
   let skillTransformCalls = 0;
   let mcpTransformCalls = 0;
@@ -137,6 +141,13 @@ function createContext({
         prompts.push(input);
         return undefined;
       },
+      compact: omitSessionCompact
+        ? undefined
+        : async (input) => {
+            compactCalls.push(input);
+            if (sessionCompact) return sessionCompact(input);
+            return { status: "queued" };
+          },
     },
     tool: {
       async transform(callback) {
@@ -179,6 +190,7 @@ function createContext({
     prompts,
     storage,
     storageReads,
+    compactCalls,
     getContextHook: () => contextHook,
     getTool: (id) => tools.find((tool) => tool.name === id || tool.id === id),
     getCommand: (name) => commands.find((command) => command.name === name),
@@ -346,6 +358,54 @@ test("setup resolves when V2 domains are missing", async () => {
   } finally {
     console.warn = originalWarn;
   }
+});
+
+test("compact_session queues compaction for the current session", async () => {
+  const { ctx, getTool, compactCalls } = createContext();
+  await plugin.setup(ctx);
+  const tool = getTool("compact_session");
+
+  assert.ok(tool);
+  assert.deepEqual(tool.input, {
+    type: "object",
+    properties: {},
+    additionalProperties: false,
+  });
+  const result = await tool.execute({}, { sessionID: "ses_1" });
+
+  assert.deepEqual(compactCalls, [{ sessionID: "ses_1" }]);
+  assert.match(result.content, /compaction queued/i);
+});
+
+test("compact_session reports a failure without crashing the plugin", async () => {
+  const { ctx, getTool } = createContext({
+    sessionCompact: async () => {
+      throw new Error("compaction failed");
+    },
+  });
+  await plugin.setup(ctx);
+  const tool = getTool("compact_session");
+
+  await assert.rejects(() => tool.execute({}, { sessionID: "ses_1" }), /compaction failed/);
+  assert.ok(getTool("install_git_aliases"));
+});
+
+test("compact_session requires a session context", async () => {
+  const { ctx, getTool } = createContext();
+  await plugin.setup(ctx);
+  const tool = getTool("compact_session");
+
+  await assert.rejects(() => tool.execute({}, {}), /session ID is required/);
+  assert.ok(getTool("install_git_aliases"));
+});
+
+test("compact_session reports when compaction is unavailable", async () => {
+  const { ctx, getTool } = createContext({ omitSessionCompact: true });
+  await plugin.setup(ctx);
+  const tool = getTool("compact_session");
+
+  await assert.rejects(() => tool.execute({}, { sessionID: "ses_1" }), /compaction is unavailable/);
+  assert.ok(getTool("install_git_aliases"));
 });
 
 test("registers javadocs when the location is unavailable", async () => {
@@ -592,6 +652,65 @@ test("skips the bootstrap when the marker already exists", async () => {
   assert.equal(event.messages[0].content.length, 1);
   assert.equal(event.messages[0].content[0].text, text);
   assert.equal(event.messages[0].content[0].text.includes("<preloaded_skill"), false);
+});
+
+test("reloads preloaded skills after a compaction checkpoint", async () => {
+  const { ctx, getContextHook } = createContext();
+  await plugin.setup(ctx);
+  const checkpoint = [
+    "<conversation-checkpoint>",
+    "The following is a summary and serialized record of earlier conversation.",
+    "",
+    `<summary>Earlier bootstrap: ${BOOTSTRAP_MARKER}</summary>`,
+    "</conversation-checkpoint>",
+  ].join("\n");
+  const event = {
+    sessionID: "ses_1",
+    messages: [{ role: "user", content: [{ type: "text", text: checkpoint }] }],
+  };
+
+  await getContextHook()(event);
+
+  const parts = event.messages[0].content;
+  assert.equal(parts.length, 2);
+  const bootstrap = parts[0].text;
+  assert.ok(bootstrap.includes("The following skills are preloaded for this session. Do not invoke them again."));
+  for (const id of PRELOADED_SKILL_IDS) {
+    assert.ok(bootstrap.includes(`<preloaded_skill id="${id}">`));
+    assert.ok(bootstrap.includes(skillBody(id)));
+  }
+  assert.equal(parts[1].text, checkpoint);
+});
+
+test("does not duplicate the bootstrap on a checkpoint event", async () => {
+  const { ctx, getContextHook } = createContext();
+  await plugin.setup(ctx);
+  const checkpoint = `<conversation-checkpoint>\n<summary>${BOOTSTRAP_MARKER}</summary>\n</conversation-checkpoint>`;
+  const event = {
+    sessionID: "ses_1",
+    messages: [{ role: "user", content: [{ type: "text", text: checkpoint }] }],
+  };
+
+  await getContextHook()(event);
+  await getContextHook()(event);
+
+  assert.equal(event.messages[0].content.length, 2);
+  assert.equal(event.messages[0].content.filter((part) => part.text.includes("<EXTREMELY_IMPORTANT>")).length, 1);
+});
+
+test("skips the bootstrap after compaction for child sessions", async () => {
+  const { ctx, getContextHook } = createContext({ parentID: "ses_parent" });
+  await plugin.setup(ctx);
+  const checkpoint = `<conversation-checkpoint>\n<summary>${BOOTSTRAP_MARKER}</summary>\n</conversation-checkpoint>`;
+  const event = {
+    sessionID: "ses_child",
+    messages: [{ role: "user", content: [{ type: "text", text: checkpoint }] }],
+  };
+
+  await getContextHook()(event);
+
+  assert.equal(event.messages[0].content.length, 1);
+  assert.equal(event.messages[0].content[0].text, checkpoint);
 });
 
 test("does not look up the session when the marker already exists", async () => {

@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const PLUGIN_ID = "xenoterracide-agent-skills";
 const INSTALL_GIT_ALIASES_TOOL = "install_git_aliases";
+const COMPACT_SESSION_TOOL = "compact_session";
 
 export const DEFAULT_SKILLS_DIRECTORY = fileURLToPath(new URL("./skills/", import.meta.url));
 
@@ -287,6 +288,40 @@ async function registerInstallTool(ctx, aliases, options) {
   }
 }
 
+async function executeCompactSession(ctx, context) {
+  const sessionID = context?.sessionID;
+  if (typeof sessionID !== "string" || sessionID.length === 0) {
+    throw new Error("Session context with a session ID is required");
+  }
+  if (typeof ctx?.session?.compact !== "function") {
+    throw new Error("Session compaction is unavailable");
+  }
+  await ctx.session.compact({ sessionID });
+  return { content: "Compaction queued for this session." };
+}
+
+async function registerCompactTool(ctx) {
+  if (typeof ctx?.tool?.transform !== "function") return;
+
+  try {
+    await ctx.tool.transform((editor) => {
+      if (editor.get(COMPACT_SESSION_TOOL)) return;
+      editor.add({
+        name: COMPACT_SESSION_TOOL,
+        description: "Queue compaction of the current session at the next step boundary.",
+        input: {
+          type: "object",
+          properties: {},
+          additionalProperties: false,
+        },
+        execute: (_input, context) => executeCompactSession(ctx, context),
+      });
+    });
+  } catch (error) {
+    warn("compact tool registration failed", error);
+  }
+}
+
 function warn(message, error) {
   if (error === undefined) console.warn(`[${PLUGIN_ID}] ${message}`);
   else console.warn(`[${PLUGIN_ID}] ${message}`, error);
@@ -466,6 +501,35 @@ export function buildSessionBootstrap(blocks = []) {
   ].join("\n");
 }
 
+function messageTextParts(message) {
+  if (Array.isArray(message?.content)) return message.content;
+  if (typeof message?.content === "string") return [{ type: "text", text: message.content }];
+  return [];
+}
+
+// Compaction summaries can quote the marker. A checkpoint part must not suppress
+// the fresh bootstrap, but an injected part outside it must still deduplicate.
+function isCheckpointTextPart(part) {
+  return (
+    part?.type === "text" &&
+    typeof part.text === "string" &&
+    part.text.trimStart().startsWith("<conversation-checkpoint>")
+  );
+}
+
+function isBootstrapMarkerPart(part) {
+  return (
+    part?.type === "text" &&
+    typeof part.text === "string" &&
+    !isCheckpointTextPart(part) &&
+    part.text.includes(BOOTSTRAP_MARKER)
+  );
+}
+
+function hasBootstrapMarker(messages) {
+  return messages.some((message) => messageTextParts(message).some(isBootstrapMarkerPart));
+}
+
 async function isChildSession(ctx, sessionID) {
   if (typeof ctx.session?.get !== "function") return false;
 
@@ -483,14 +547,7 @@ export async function registerSessionInit(ctx, aliases, { offer = true, preloade
     try {
       if (!Array.isArray(event?.messages)) return;
 
-      const hasMarker = event.messages.some(
-        (message) =>
-          Array.isArray(message?.content) &&
-          message.content.some(
-            (part) => part?.type === "text" && typeof part.text === "string" && part.text.includes(BOOTSTRAP_MARKER),
-          ),
-      );
-      if (hasMarker) return;
+      if (hasBootstrapMarker(event.messages)) return;
       if (await isChildSession(ctx, event.sessionID)) return;
 
       const blocks = [preloaded, aliasBlock];
@@ -577,6 +634,7 @@ export default {
       }
 
       await registerInstallTool(ctx, aliases, options);
+      await registerCompactTool(ctx);
     }
   },
 };
