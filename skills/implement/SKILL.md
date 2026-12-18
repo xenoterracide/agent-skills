@@ -17,13 +17,15 @@ This skill owns the `implement phase` and the `tracker.statuses.building` role.
 
 - **`jira-workflow`** — issue reads, moves, and comments
 - **`writing-plans`** — plan file format and location
-- **`hemingway`** — issue comments are prose
+- **`hemingway`** — issue comments and design notes are prose
 
 ## Procedure
 
 1. Read `.config/agent/project.yaml`. Read the named issue. Read the plan
-   linked from its description. A design note is not a plan. A plan link
-   points under `docs/superpowers/plans/`.
+   linked from its description. Read the design note linked from its
+   description. A design note is not a plan. A plan link points under
+   `docs/superpowers/plans/`. A design note link points under
+   `docs/superpowers/specs/`.
 2. Stop unless the issue is in `tracker.statuses.ready` or
    `tracker.statuses.building`. A `captured` or `refining` issue is
    unrefined. Name its status and return it to `refine`. Do not move it.
@@ -31,13 +33,19 @@ This skill owns the `implement phase` and the `tracker.statuses.building` role.
    commit it under `docs/superpowers/plans/`. Link it from the description.
    This phase is the selected execution method: continue after the commit
    and link. A missing plan never blocks.
-4. Start the first work item. Move the issue to
+4. When the description links no design note, write one under
+   `docs/superpowers/specs/` and commit it. Link it from the description.
+5. Start the first work item. Move the issue to
    `tracker.statuses.building` when that item starts. Use the `jira-workflow`
    move rule.
-5. Work the plan. Use `jira-workflow` for tracker operations. Create Subtasks
+6. Work the plan. Use `jira-workflow` for tracker operations. Create Subtasks
    only when the plan says the work spans sessions or ships as multiple PRs.
    Do not create write-only Subtask batches that mirror the plan.
-6. Do not infer the next phase. The caller names it.
+7. On successful completion of the plan, call `compact_session`. End with the
+   handoff: ticket key, next phase (`retrospective`), design note path, and
+   plan path. Do not copy the full spec. Do not compact after a stop, blocked
+   state, or failed precondition. Do not invoke the next phase; the caller
+   names it.
 
 ## Non-goals
 
