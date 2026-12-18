@@ -63,6 +63,7 @@ function createContext({
   rejectSkillIDs = [],
   commandTransformThrows = false,
   location,
+  sessionCompact,
 } = {}) {
   const skills = [...existingSkills];
   const mcp = new Map(Object.entries(existingMcp));
@@ -70,6 +71,7 @@ function createContext({
   const commands = [];
   const prompts = [];
   const storageReads = [];
+  const compactCalls = [];
   let contextHook;
   let skillTransformCalls = 0;
   let mcpTransformCalls = 0;
@@ -137,6 +139,11 @@ function createContext({
         prompts.push(input);
         return undefined;
       },
+      async compact(input) {
+        compactCalls.push(input);
+        if (sessionCompact) return sessionCompact(input);
+        return { status: "queued" };
+      },
     },
     tool: {
       async transform(callback) {
@@ -179,6 +186,7 @@ function createContext({
     prompts,
     storage,
     storageReads,
+    compactCalls,
     getContextHook: () => contextHook,
     getTool: (id) => tools.find((tool) => tool.name === id || tool.id === id),
     getCommand: (name) => commands.find((command) => command.name === name),
@@ -346,6 +354,36 @@ test("setup resolves when V2 domains are missing", async () => {
   } finally {
     console.warn = originalWarn;
   }
+});
+
+test("compact_session queues compaction for the current session", async () => {
+  const { ctx, getTool, compactCalls } = createContext();
+  await plugin.setup(ctx);
+  const tool = getTool("compact_session");
+
+  assert.ok(tool);
+  assert.deepEqual(tool.input, {
+    type: "object",
+    properties: {},
+    additionalProperties: false,
+  });
+  const result = await tool.execute({}, { sessionID: "ses_1" });
+
+  assert.deepEqual(compactCalls, [{ sessionID: "ses_1" }]);
+  assert.match(result.content, /compaction queued/i);
+});
+
+test("compact_session reports a failure without crashing the plugin", async () => {
+  const { ctx, getTool } = createContext({
+    sessionCompact: async () => {
+      throw new Error("compaction failed");
+    },
+  });
+  await plugin.setup(ctx);
+  const tool = getTool("compact_session");
+
+  await assert.rejects(() => tool.execute({}, { sessionID: "ses_1" }), /compaction failed/);
+  assert.ok(getTool("install_git_aliases"));
 });
 
 test("registers javadocs when the location is unavailable", async () => {

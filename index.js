@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const PLUGIN_ID = "xenoterracide-agent-skills";
 const INSTALL_GIT_ALIASES_TOOL = "install_git_aliases";
+const COMPACT_SESSION_TOOL = "compact_session";
 
 export const DEFAULT_SKILLS_DIRECTORY = fileURLToPath(new URL("./skills/", import.meta.url));
 
@@ -284,6 +285,40 @@ async function registerInstallTool(ctx, aliases, options) {
     });
   } catch (error) {
     warn("install tool registration failed", error);
+  }
+}
+
+async function executeCompactSession(ctx, context) {
+  const sessionID = context?.sessionID;
+  if (typeof sessionID !== "string" || sessionID.length === 0) {
+    throw new Error("Session context with a session ID is required");
+  }
+  if (typeof ctx?.session?.compact !== "function") {
+    throw new Error("Session compaction is unavailable");
+  }
+  await ctx.session.compact({ sessionID });
+  return { content: "Compaction queued for this session." };
+}
+
+async function registerCompactTool(ctx) {
+  if (typeof ctx?.tool?.transform !== "function") return;
+
+  try {
+    await ctx.tool.transform((editor) => {
+      if (editor.get(COMPACT_SESSION_TOOL)) return;
+      editor.add({
+        name: COMPACT_SESSION_TOOL,
+        description: "Queue compaction of the current session at the next step boundary.",
+        input: {
+          type: "object",
+          properties: {},
+          additionalProperties: false,
+        },
+        execute: (_input, context) => executeCompactSession(ctx, context),
+      });
+    });
+  } catch (error) {
+    warn("compact tool registration failed", error);
   }
 }
 
@@ -577,6 +612,7 @@ export default {
       }
 
       await registerInstallTool(ctx, aliases, options);
+      await registerCompactTool(ctx);
     }
   },
 };
