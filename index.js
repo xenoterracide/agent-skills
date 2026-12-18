@@ -342,7 +342,7 @@ export function loadPreloadedSkills(skillsDirectory = DEFAULT_SKILLS_DIRECTORY) 
     const skillPath = join(skillsDirectory, id, "SKILL.md");
     try {
       const skill = parseSkillFile(skillPath, readFileSync(skillPath, "utf8"));
-      if (skill) loaded.push(skill);
+      if (skill && skill.content.trim().length > 0) loaded.push(skill);
       else warn(`skipping malformed preloaded skill: ${skillPath}`);
     } catch (error) {
       warn(`skipping unreadable preloaded skill: ${skillPath}`, error);

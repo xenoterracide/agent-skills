@@ -27,6 +27,7 @@ import plugin, {
   parseSkillFile,
   readGitAliases,
   registerReviewCommand,
+  registerSessionInit,
 } from "../index.js";
 
 const EXPECTED_CURATED_ALIASES = [
@@ -645,7 +646,7 @@ test("keeps injected blocks inside the importance wrapper", async () => {
   const bootstrap = event.messages[0].content[0].text;
   const open = bootstrap.indexOf("<EXTREMELY_IMPORTANT>");
   const preloaded = bootstrap.indexOf('<preloaded_skill id="using-xenoterracide-agent-skills">');
-  const aliases = bootstrap.indexOf("Git aliases:");
+  const aliases = bootstrap.indexOf("\nGit aliases:\n");
   const offer = bootstrap.indexOf("Install git aliases:");
   const close = bootstrap.indexOf("</EXTREMELY_IMPORTANT>");
   assert.ok(open > -1);
@@ -680,6 +681,66 @@ test("loads only readable preloaded skills and warns on bad files", () => {
   }
 });
 
+test("warns and skips a preloaded skill with an empty body", () => {
+  const directory = mkdtempSync(join(tmpdir(), "agent-skills-preload-"));
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    mkdirSync(join(directory, "using-xenoterracide-agent-skills"));
+    writeFileSync(
+      join(directory, "using-xenoterracide-agent-skills", "SKILL.md"),
+      "---\nname: using\ndescription: Empty\n---\n   \n",
+    );
+    mkdirSync(join(directory, "hemingway"));
+    writeFileSync(join(directory, "hemingway", "SKILL.md"), "---\nname: hemingway\ndescription: Style\n---\nBody\n");
+
+    const skills = loadPreloadedSkills(directory);
+    assert.deepEqual(
+      skills.map((skill) => skill.id),
+      ["hemingway"],
+    );
+    assert.equal(warnings.length, 1);
+  } finally {
+    console.warn = originalWarn;
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("warns and keeps the rest of the bootstrap when a preloaded skill is missing", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "agent-skills-preload-"));
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (...args) => warnings.push(args);
+  try {
+    mkdirSync(join(directory, "hemingway"));
+    writeFileSync(join(directory, "hemingway", "SKILL.md"), "---\nname: hemingway\ndescription: Style\n---\nBody\n");
+
+    const preloaded = buildPreloadedSkillsBlock(loadPreloadedSkills(directory));
+    assert.equal(warnings.length, 1);
+
+    const gitAliasRunner = () => ({ status: 0, stdout: "alias.sp\nstatus --porcelain=v1 --branch\0" });
+    const { ctx, getContextHook } = createContext({ gitAliasRunner });
+    await registerSessionInit(ctx, new Map([["sp", "status --porcelain=v1 --branch"]]), { preloaded });
+
+    const event = {
+      sessionID: "ses_1",
+      messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }],
+    };
+    await getContextHook()(event);
+
+    const bootstrap = event.messages[0].content[0].text;
+    assert.ok(bootstrap.includes('<preloaded_skill id="hemingway">'));
+    assert.ok(bootstrap.includes("Body"));
+    assert.equal(bootstrap.includes('<preloaded_skill id="using-xenoterracide-agent-skills">'), false);
+    assert.ok(bootstrap.includes("\nGit aliases:\n"));
+    assert.ok(bootstrap.includes("Install git aliases:"));
+  } finally {
+    console.warn = originalWarn;
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test("builds an empty preloaded block when no skills load", () => {
   assert.equal(buildPreloadedSkillsBlock([]), "");
 });
@@ -704,9 +765,9 @@ test("injects git aliases from git config before the first user text", async () 
   await getContextHook()(event);
 
   const bootstrap = event.messages[0].content[0].text;
-  assert.ok(bootstrap.includes("Git aliases:"));
+  assert.ok(bootstrap.includes("\nGit aliases:\n"));
   assert.ok(bootstrap.includes("alias.sp status --porcelain=v1 --branch"));
-  assert.ok(bootstrap.indexOf("Git aliases:") < bootstrap.indexOf("alias.sp"));
+  assert.ok(bootstrap.indexOf("\nGit aliases:\n") < bootstrap.indexOf("alias.sp"));
   assert.equal(event.messages[0].content[1].text, "hello");
 });
 
