@@ -41,8 +41,8 @@ OpenCode V2 can load this repository as a plugin. The plugin:
 - registers every skill in `skills/`;
 - registers the `javadocs` MCP server in Java projects when no `javadocs` entry
   exists;
-- injects a one-time `using-xenoterracide-agent-skills` bootstrap into the first
-  user message.
+- injects a one-time bootstrap with the `using-xenoterracide-agent-skills` and
+  `hemingway` skill bodies into the first user message.
 
 Install it globally:
 
