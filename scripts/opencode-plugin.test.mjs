@@ -250,6 +250,26 @@ test("does not overwrite an existing skill ID", async () => {
   assert.equal(sessionInit, existing);
 });
 
+test("preloads effective skill content when an existing skill ID wins", async () => {
+  const existing = {
+    id: "using-xenoterracide-agent-skills",
+    name: "Custom",
+    description: "Custom description",
+    path: "/custom/SKILL.md",
+    content: "CUSTOM USING BODY",
+  };
+  const { ctx, getContextHook } = createContext({ existingSkills: [existing] });
+  await plugin.setup(ctx);
+
+  const event = { sessionID: "ses_1", messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }] };
+  await getContextHook()(event);
+
+  const bootstrap = event.messages[0].content[0].text;
+  assert.ok(bootstrap.includes("CUSTOM USING BODY"));
+  assert.equal(bootstrap.includes(skillBody("using-xenoterracide-agent-skills")), false);
+  assert.ok(bootstrap.includes(skillBody("hemingway")));
+});
+
 test("skips a malformed skill and registers the rest", async () => {
   const directory = mkdtempSync(join(tmpdir(), "agent-skills-test-"));
   const originalWarn = console.warn;
@@ -541,6 +561,8 @@ test("preloads core skill bodies once in the bootstrap", async () => {
     assert.ok(text.includes(skillBody(id)));
   }
   assert.equal(text.includes("At the start of this session, before taking any other action, invoke"), false);
+  assert.equal(text.includes("Invoke this skill before you write or edit prose or code"), false);
+  assert.ok(text.includes("Apply this skill before you write or edit prose or code"));
   assert.equal(
     event.messages[0].content.filter((part) =>
       part.text.includes("xenoterracide-agent-skills/using-xenoterracide-agent-skills"),

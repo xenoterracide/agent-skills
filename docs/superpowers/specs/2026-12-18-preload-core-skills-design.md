@@ -52,10 +52,13 @@ cost.
 - Change the `using-*` Writing Style line to "If `hemingway` is not already
   loaded, invoke it now." A manual skill load still works. The inlined copy does
   not trigger a duplicate load.
-- Read the skill bodies through the same parser as skill registration. One
-  source of truth keeps the injected text equal to the registered content.
-- A missing or malformed preloaded skill warns and omits its body. The rest of
-  the bootstrap still injects. The plugin never throws into OpenCode.
+- Change `hemingway`'s "Invoke this skill" line to "Apply this skill" so the
+  inlined copy does not contradict the preload notice.
+- Read the skill bodies through the same parser as skill registration. Preload
+  the effective registry content when an existing skill ID wins. Fall back to
+  bundled files only when registration is unavailable.
+- A missing, malformed, or empty preloaded skill warns and omits its body. The
+  rest of the bootstrap still injects. The plugin never throws into OpenCode.
 - Keep the git alias block and install offer in the bootstrap before the closing
   wrapper.
 
@@ -66,8 +69,10 @@ cost.
 - the bootstrap contains the body text of both skills inside the wrapper;
 - the bootstrap does not tell the agent to invoke either skill;
 - both skills remain registered with their existing IDs;
+- an existing skill ID wins and its content is what preloads;
 - existing marker, child-session, and `sessionInit: false` behavior holds;
-- a missing or malformed preloaded skill warns without breaking the bootstrap.
+- a missing, malformed, or empty preloaded skill warns without breaking the
+  bootstrap.
 
 ## Verification
 
@@ -79,6 +84,7 @@ cost.
 - `index.js`
 - `scripts/opencode-plugin.test.mjs`
 - `skills/using-xenoterracide-agent-skills/SKILL.md`
+- `skills/hemingway/SKILL.md`
 - `README.md`
 - `AGENTS.md`
 - `.kimi-plugin/plugin.json`, `package.json`, and `skills/index.json` if the

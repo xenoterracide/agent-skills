@@ -377,6 +377,7 @@ export async function registerSkills(ctx, skillsDirectory = DEFAULT_SKILLS_DIREC
     }
   }
 
+  const preloaded = [];
   await ctx.skill.transform((editor) => {
     for (const skill of skills) {
       try {
@@ -386,7 +387,12 @@ export async function registerSkills(ctx, skillsDirectory = DEFAULT_SKILLS_DIREC
         warn(`skill "${skill.id}" rejected by OpenCode`, error);
       }
     }
+    for (const id of PRELOADED_SKILL_IDS) {
+      const effective = editor.get(id);
+      if (effective) preloaded.push(effective);
+    }
   });
+  return preloaded;
 }
 
 export const JAVA_PROJECT_MARKERS = [
@@ -517,9 +523,10 @@ export default {
   async setup(ctx) {
     const options = ctx?.options ?? {};
 
+    let effectiveSkills;
     if (typeof ctx?.skill?.transform === "function") {
       try {
-        await registerSkills(ctx);
+        effectiveSkills = await registerSkills(ctx);
       } catch (error) {
         warn("skill registration failed", error);
       }
@@ -554,7 +561,7 @@ export default {
 
         let preloaded = "";
         try {
-          preloaded = buildPreloadedSkillsBlock(loadPreloadedSkills());
+          preloaded = buildPreloadedSkillsBlock(effectiveSkills ?? loadPreloadedSkills());
         } catch (error) {
           warn("failed to load preloaded skills", error);
         }
