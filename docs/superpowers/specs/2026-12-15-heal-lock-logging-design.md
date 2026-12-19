@@ -64,9 +64,15 @@ home always defaults to `~/.local/state`.
 - Verify: `asdf current` records the readable state in the log, but its
   exit code ignores unmet pins, so every non-system pin is checked with
   `asdf where`; a `system` pin uses PATH binaries and has no install
+<<<<<<< before updating
   path, so it counts as met. On any unmet pin, run `asdf plugin update
 --all`, retry `asdf install` once, verify again. A second failure is a
   failed step. A missing asdf warns once and skips.
+=======
+  path, so it counts as met. On any unmet pin, run
+  `asdf plugin update --all`, retry `asdf install` once, verify again. A
+  second failure is a failed step. A missing asdf warns once and skips.
+>>>>>>> after updating
 - Exit 0 stands: a failed heal never breaks checkout, merge, direnv, or
   contribute.
 
