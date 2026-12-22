@@ -1,0 +1,66 @@
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
+//
+// SPDX-License-Identifier: MIT
+
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { bashCommands, questionFailure, readPaths, requireSpans, spanInput, toolSpans } from "./spans.mjs";
+
+const span = (name, startTime, attributes = {}, extra = {}) => ({
+  name,
+  startTime,
+  attributes,
+  ...extra,
+});
+
+const read = (path, startTime) => span("opencode.tool.read", startTime, { "input.value": JSON.stringify({ path }) });
+
+const bash = (command, startTime) =>
+  span("opencode.tool.bash", startTime, { "input.value": JSON.stringify({ command }) });
+
+test("requireSpans throws without trace data", () => {
+  assert.throws(() => requireSpans(undefined), /no trace data/);
+  assert.throws(() => requireSpans(null), /no trace data/);
+  assert.throws(() => requireSpans({ spans: [] }), /no trace data/);
+});
+
+test("toolSpans filters by name and sorts by start time", () => {
+  const spans = [span("opencode.tool.read", 3), span("opencode.tool.bash", 1), span("opencode.tool.read", 2)];
+  const reads = toolSpans(spans, "read");
+  assert.deepEqual(
+    reads.map((s) => s.startTime),
+    [2, 3],
+  );
+});
+
+test("spanInput parses input.value JSON and falls back to empty", () => {
+  assert.deepEqual(spanInput(read("/x", 1)), { path: "/x" });
+  assert.deepEqual(spanInput(span("opencode.tool.read", 1)), {});
+  assert.deepEqual(spanInput(span("opencode.tool.read", 1, { "input.value": "not json" })), {});
+});
+
+test("readPaths lists read paths in start order", () => {
+  const spans = [read("/b", 2), read("/a", 1), bash("ls", 3)];
+  assert.deepEqual(readPaths(spans), ["/a", "/b"]);
+});
+
+test("bashCommands lists commands in start order", () => {
+  const spans = [bash("second", 2), bash("first", 1), read("/a", 3)];
+  assert.deepEqual(bashCommands(spans), ["first", "second"]);
+});
+
+test("questionFailure reports a failed question span", () => {
+  const failed = span("opencode.tool.question", 1, {}, { statusCode: 2, statusMessage: "denied" });
+  assert.deepEqual(questionFailure([failed]), { failed: true, message: "denied" });
+});
+
+test("questionFailure reports a message-only failure", () => {
+  const failed = span("opencode.tool.question", 1, {}, { statusMessage: "aborted" });
+  assert.deepEqual(questionFailure([failed]), { failed: true, message: "aborted" });
+});
+
+test("questionFailure passes on a successful question span", () => {
+  const ok = span("opencode.tool.question", 1, {}, { statusCode: 1 });
+  assert.deepEqual(questionFailure([ok]), { failed: false });
+});
