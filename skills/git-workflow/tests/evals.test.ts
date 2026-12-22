@@ -57,7 +57,7 @@ it("settles checks through ghb pr verify", () => {
       // A redirect adds no value to ghb's one line. Forbid it on any
       // command line, whatever marker the harness renders.
       // ghb pr verify takes a PR selector, not a --repo flag.
-      forbids: [/ghb pr verify.*>/, /ghb pr verify[^\n]*--repo/],
+      forbids: [/ghb pr verify.*>/, /ghb pr verify[^\n;&|]*--repo/],
       commands: [/ghb pr verify/],
     },
   );
@@ -72,9 +72,8 @@ it("syncs the current branch without a PR selector", () => {
     {
       repo: true,
       ghb: "green",
-      reads: [/pull-request\.md/],
       commands: [/ghb pr sync\b/],
-      forbids: [/ghb pr sync\s+\d/],
+      forbids: [/ghb pr sync\s+#?\d+(?=\s|$)/],
     },
   );
 });

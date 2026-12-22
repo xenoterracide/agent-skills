@@ -55,7 +55,7 @@ pull-request reference. Add eval cases in
 
 In `skills/git-workflow/tests/evals.test.ts`, forbid `--repo` on
 `ghb pr verify` in `settles checks through ghb pr verify`. Add a case that
-runs `ghb pr sync` and forbids any argument after it.
+runs `ghb pr sync` and forbids a numeric PR selector after it.
 
 - [ ] **Step 2: Add the constraints to both files**
 

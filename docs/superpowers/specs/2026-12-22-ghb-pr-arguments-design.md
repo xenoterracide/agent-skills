@@ -36,4 +36,4 @@ arguments.
 
 - `pnpm check` passes.
 - Targeted git-workflow eval cases pass.
-- Both git-workflow files hold the two constraints.
+- Manual review: both git-workflow files hold the two constraints.
