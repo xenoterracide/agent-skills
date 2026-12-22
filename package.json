@@ -38,7 +38,7 @@
   },
   "scripts": {
     "contribute": "sh .config/git/hooks/heal.sh",
-    "evals": "vitest run",
+    "evals": "node scripts/evals/run.mjs",
     "typecheck": "tsc --noEmit",
     "check": "pnpm typecheck && pnpm lint:eslint && pnpm skills:check && pnpm test",
     "lint": "pnpm lint:eslint && pnpm lint:prettier && pnpm lint:shellcheck && pnpm skills:check && pnpm lint:reuse",

@@ -43,10 +43,14 @@ Each skill with eval cases owns:
 - A check-in launch wrapper at `scripts/evals/bin/opencode`, prepended to
   `PATH` by the eval command.
 
-The package script runs all skill configs in one Promptfoo evaluation:
+The package script runs one Promptfoo evaluation per skill config,
+serially, through `scripts/evals/run.mjs`: Promptfoo anchors relative
+paths to the first `--config` and runs every config's extensions
+across all configs, so a single shared invocation would misresolve the
+other configs' references.
 
 ```bash
-promptfoo eval -c skills/*/tests/promptfooconfig.yaml
+node scripts/evals/run.mjs
 ```
 
 Run one skill by naming its config. Filter cases with Promptfoo's
