@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -238,6 +238,13 @@ it("commits implementation plans", () => {
   const reference = readFileSync("skills/git-workflow/references/pull-request.md", "utf8");
   expect(reference).not.toContain("the directory is gitignored");
   expect(reference).toContain("Commit plans under `docs/superpowers/plans/`");
+});
+
+it("passes the PR selector to ghb pr verify", () => {
+  const reference = readFileSync("skills/git-workflow/references/pull-request.md", "utf8");
+
+  expect(reference).toContain("`ghb pr verify <PR>`");
+  expect(reference).not.toMatch(/ghb pr verify(?! <PR>)/);
 });
 
 it("makes implement work from a plan", () => {
