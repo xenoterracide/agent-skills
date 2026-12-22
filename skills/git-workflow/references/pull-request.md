@@ -27,7 +27,7 @@ SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial
     - Update `AGENTS.md` when build processes, tools, or agent workflows change.
     - Rename a workflow or change its interface only with matching updates to
       both documents.
-  - Settle checks with `ghb pr verify` before returning to the user.
+  - Settle checks with `ghb pr verify <PR>` before returning to the user.
     - Run it on the draft, then again after `gh pr ready`. Fix failures at
       either step. Never return with failing checks.
     - Notify the human with `[repo#NNN](url)`.
@@ -49,7 +49,7 @@ SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial
 
 ## Settling Checks
 
-Settle checks with `ghb pr verify`. Run it directly. It fails fast on a
+Settle checks with `ghb pr verify <PR>`. Run it directly. It fails fast on a
 stale or unpushed branch. It waits out mergeability and every pending check.
 It requires `mergeStateStatus: CLEAN`. It prints one line. See
 `running-commands` before backgrounding a long poll.
@@ -99,7 +99,7 @@ When committing and creating/updating a PR, follow this workflow:
    - Ensure PR description accurately reflects all changes including doc updates
 
 6. **After pushing, before returning to the user:**
-   - Settle the draft with `ghb pr verify`, review the diff (`git diff` or
+   - Settle the draft with `ghb pr verify <PR>`, review the diff (`git diff` or
      `gh pr diff`), mark ready with `gh pr ready`, then settle the full
      set — see `Draft, Ready, and Checks`. Do not run `gh pr ready` before
      the diff review.
@@ -115,14 +115,14 @@ Repositories that gate expensive suites behind "ready" run only the cheap
 checks on a draft. The ready run uses a cold Gradle cache. The draft's warm
 cache can hide bugs.
 
-1. Settle the draft with `ghb pr verify`. See `Settling Checks`. Fix failures
+1. Settle the draft with `ghb pr verify <PR>`. See `Settling Checks`. Fix failures
    before review. Do not spend dedicated review time before the fast checks
    pass.
 2. Review the diff with `git diff` or `gh pr diff` once the fast checks are
    green. Fix what you find on the same PR. Do not mark the PR ready before
    this review.
 3. Mark the PR ready with `gh pr ready` only after the diff review.
-4. Settle the full set with `ghb pr verify` again. Fix failures on the same
+4. Settle the full set with `ghb pr verify <PR>` again. Fix failures on the same
    PR: commit and push.
 5. Notify the human with `[repo#NNN](url)`. Notify them even when checks are
    blocked or absent.
@@ -131,7 +131,7 @@ Fix failures at any step before moving on.
 
 ### Merging on the Approval Prompt
 
-On the approval prompt's `Approved, merge` choice, verify with `ghb pr verify`.
+On the approval prompt's `Approved, merge` choice, verify with `ghb pr verify <PR>`.
 Going raw, read `mergeStateStatus` and `reviewDecision` — never `mergeable`
 alone. A `BLOCKED` review or `CHANGES_REQUESTED` decision refuses the merge
 with every check green. Do not arm auto-merge. Tell the human what holds the
