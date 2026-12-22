@@ -12,8 +12,8 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 `ghb pr sync` in `skills/git-workflow`.
 
 **Architecture:** Add the two constraints to the skill entrypoint and the
-pull-request reference. Add one content test in
-`scripts/git-workflow-content.test.ts`.
+pull-request reference. Add eval cases in
+`skills/git-workflow/tests/evals.test.ts`.
 
 **Tech Stack:** Markdown skill, Vitest, pnpm.
 
@@ -23,17 +23,17 @@ pull-request reference. Add one content test in
 
 - Scope the edit to `skills/git-workflow/SKILL.md`,
   `skills/git-workflow/references/pull-request.md`, and
-  `scripts/git-workflow-content.test.ts`.
+  `skills/git-workflow/tests/evals.test.ts`.
 - `ghb pr verify <PR>` takes no `--repo` flag.
 - `ghb pr sync` takes no PR selector.
 - Markdown prose follows `hemingway`.
 
 ## Review Focus
 
-- A command mention without backticks still counts. Pin: the test reads the
-  whole file text.
-- Other skills keep their existing examples. Pin: the test reads only the two
-  git-workflow files.
+- Behavior is tested through agent runs, not source-text assertions. Pin:
+  eval cases forbid `ghb pr verify ... --repo` and `ghb pr sync <PR>`.
+- Other skills keep their existing examples. Pin: eval cases run only
+  `git-workflow`.
 
 ---
 
@@ -43,33 +43,21 @@ pull-request reference. Add one content test in
 
 - Modify: `skills/git-workflow/SKILL.md:28-32`
 - Modify: `skills/git-workflow/references/pull-request.md:35-37,50-55`
-- Test: `scripts/git-workflow-content.test.ts`
+- Test: `skills/git-workflow/tests/evals.test.ts`
 
 **Interfaces:**
 
 - Consumes: nothing.
-- Produces: a passing `pins the ghb pr argument constraints` test.
+- Produces: passing `settles checks through ghb pr verify` and
+  `syncs the current branch without a PR selector` eval cases.
 
-- [ ] **Step 1: Write the failing test**
+- [ ] **Step 1: Add the eval cases**
 
-Create `scripts/git-workflow-content.test.ts`:
+In `skills/git-workflow/tests/evals.test.ts`, forbid `--repo` on
+`ghb pr verify` in `settles checks through ghb pr verify`. Add a case that
+runs `ghb pr sync` and forbids any argument after it.
 
-```ts
-it("pins the ghb pr argument constraints", () => {
-  for (const path of ["skills/git-workflow/SKILL.md", "skills/git-workflow/references/pull-request.md"]) {
-    const text = readFileSync(path, "utf8");
-    expect(text).toContain("`ghb pr sync` takes no PR selector");
-    expect(text).toContain("`ghb pr verify <PR>` takes no `--repo`");
-  }
-});
-```
-
-- [ ] **Step 2: Run the test to verify it fails**
-
-Run: `pnpm exec vitest run scripts/git-workflow-content.test.ts`
-Expected: FAIL — neither file contains the constraints.
-
-- [ ] **Step 3: Add the constraints to both files**
+- [ ] **Step 2: Add the constraints to both files**
 
 In `skills/git-workflow/SKILL.md`, state that `ghb pr sync` takes no PR
 selector and syncs the current branch, `ghb pr verify <PR>` takes no `--repo`
@@ -79,20 +67,21 @@ In `skills/git-workflow/references/pull-request.md`, state the `ghb pr sync`
 constraint in the branch-sync bullet and the `ghb pr verify <PR>` constraint in
 `Settling Checks`.
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [ ] **Step 3: Run the targeted evals**
 
-Run: `pnpm exec vitest run scripts/git-workflow-content.test.ts`
+Run:
+`EVAL_ITERATIONS=1 pnpm evals skills/git-workflow -t "ghb pr verify|syncs the current branch"`
 Expected: PASS.
 
-- [ ] **Step 5: Run the unit gate**
+- [ ] **Step 4: Run the unit gate**
 
 Run: `pnpm check`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
-git add skills/git-workflow/SKILL.md skills/git-workflow/references/pull-request.md scripts/git-workflow-content.test.ts
+git add skills/git-workflow/SKILL.md skills/git-workflow/references/pull-request.md skills/git-workflow/tests/evals.test.ts
 git commit -m "fix(skills): document ghb pr argument limits"
 ```
 

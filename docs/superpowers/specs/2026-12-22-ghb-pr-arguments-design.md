@@ -22,7 +22,8 @@ arguments.
 
 - State both constraints in `skills/git-workflow/SKILL.md` and
   `skills/git-workflow/references/pull-request.md`.
-- Pin the constraints with a content test in `scripts/git-workflow-content.test.ts`.
+- Pin the constraints with eval cases in `skills/git-workflow/tests/evals.test.ts`
+  that forbid `--repo` on `ghb pr verify` and a PR selector on `ghb pr sync`.
 - Leave `ghb` unchanged.
 
 ## Non-goals
@@ -34,4 +35,5 @@ arguments.
 ## Verification
 
 - `pnpm check` passes.
+- Targeted git-workflow eval cases pass.
 - Both git-workflow files hold the two constraints.
