@@ -22,7 +22,7 @@ arguments.
 
 - State both constraints in `skills/git-workflow/SKILL.md` and
   `skills/git-workflow/references/pull-request.md`.
-- Pin the constraints with a content test in `scripts/skill-content.test.ts`.
+- Pin the constraints with a content test in `scripts/git-workflow-content.test.ts`.
 - Leave `ghb` unchanged.
 
 ## Non-goals

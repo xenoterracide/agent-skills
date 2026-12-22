@@ -13,7 +13,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 **Architecture:** Add the two constraints to the skill entrypoint and the
 pull-request reference. Add one content test in
-`scripts/skill-content.test.ts`.
+`scripts/git-workflow-content.test.ts`.
 
 **Tech Stack:** Markdown skill, Vitest, pnpm.
 
@@ -23,7 +23,7 @@ pull-request reference. Add one content test in
 
 - Scope the edit to `skills/git-workflow/SKILL.md`,
   `skills/git-workflow/references/pull-request.md`, and
-  `scripts/skill-content.test.ts`.
+  `scripts/git-workflow-content.test.ts`.
 - `ghb pr verify <PR>` takes no `--repo` flag.
 - `ghb pr sync` takes no PR selector.
 - Markdown prose follows `hemingway`.
@@ -43,7 +43,7 @@ pull-request reference. Add one content test in
 
 - Modify: `skills/git-workflow/SKILL.md:28-32`
 - Modify: `skills/git-workflow/references/pull-request.md:35-37,50-55`
-- Test: `scripts/skill-content.test.ts`
+- Test: `scripts/git-workflow-content.test.ts`
 
 **Interfaces:**
 
@@ -52,7 +52,7 @@ pull-request reference. Add one content test in
 
 - [ ] **Step 1: Write the failing test**
 
-Append to `scripts/skill-content.test.ts`:
+Create `scripts/git-workflow-content.test.ts`:
 
 ```ts
 it("pins the ghb pr argument constraints", () => {
@@ -66,7 +66,7 @@ it("pins the ghb pr argument constraints", () => {
 
 - [ ] **Step 2: Run the test to verify it fails**
 
-Run: `pnpm exec vitest run scripts/skill-content.test.ts -t "pins the ghb pr argument constraints"`
+Run: `pnpm exec vitest run scripts/git-workflow-content.test.ts`
 Expected: FAIL — neither file contains the constraints.
 
 - [ ] **Step 3: Add the constraints to both files**
@@ -81,7 +81,7 @@ constraint in the branch-sync bullet and the `ghb pr verify <PR>` constraint in
 
 - [ ] **Step 4: Run the test to verify it passes**
 
-Run: `pnpm exec vitest run scripts/skill-content.test.ts -t "pins the ghb pr argument constraints"`
+Run: `pnpm exec vitest run scripts/git-workflow-content.test.ts`
 Expected: PASS.
 
 - [ ] **Step 5: Run the unit gate**
@@ -92,7 +92,7 @@ Expected: PASS.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add skills/git-workflow/SKILL.md skills/git-workflow/references/pull-request.md scripts/skill-content.test.ts
+git add skills/git-workflow/SKILL.md skills/git-workflow/references/pull-request.md scripts/git-workflow-content.test.ts
 git commit -m "fix(skills): document ghb pr argument limits"
 ```
 
