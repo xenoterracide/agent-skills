@@ -1,0 +1,69 @@
+#!/bin/sh
+
+# SPDX-FileCopyrightText: 2026 Caleb Cushing
+#
+# SPDX-License-Identifier: MIT
+
+# Isolates the opencode launch environment for skill evals. The
+# preparation script runs while the host environment is intact; then
+# credentials and host state drop away before the real binary execs.
+
+set -eu
+
+wrapper_dir=$(dirname -- "$0")
+case $wrapper_dir in
+/*) ;;
+*) wrapper_dir=$(CDPATH='' cd -- "$wrapper_dir" && pwd) ;;
+esac
+
+# Find the real opencode with this wrapper's directory off PATH.
+path_next=""
+while IFS= read -r dir; do
+  if [ "$dir" != "$wrapper_dir" ]; then
+    path_next="${path_next:+$path_next:}$dir"
+  fi
+done <<PATH_ENTRIES
+$(printf '%s\n' "$PATH" | tr ':' '\n')
+PATH_ENTRIES
+PATH="$path_next"
+export PATH
+
+if ! real_opencode=$(command -v opencode); then
+  echo "no opencode binary on PATH" >&2
+  exit 1
+fi
+
+root=${EVAL_ISOLATION_ROOT:-}
+if [ -z "$root" ]; then
+  root=$(mktemp -d "${TMPDIR:-/tmp}/opencode-evals-XXXXXXXX")
+fi
+
+node "$wrapper_dir/prepare-isolated-home.mjs" "$root"
+
+while IFS= read -r key; do
+  case $key in
+  *_API_KEY | *_TOKEN | GH_* | GITHUB_* | GIT_DIR | GIT_WORK_TREE | GIT_INDEX_FILE)
+    unset "$key"
+    ;;
+  esac
+done <<ENV_KEYS
+$(env | cut -d = -f 1)
+ENV_KEYS
+
+HOME="$root/home"
+XDG_CONFIG_HOME="$root/config"
+XDG_DATA_HOME="$root/data"
+XDG_CACHE_HOME="$root/cache"
+XDG_STATE_HOME="$root/state"
+GH_CONFIG_DIR="$root/config/gh"
+GIT_CONFIG_GLOBAL=/dev/null
+GIT_CONFIG_SYSTEM=/dev/null
+export HOME XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME
+export GH_CONFIG_DIR GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM
+
+if [ -n "${EVAL_TOOLS_DIR:-}" ]; then
+  PATH="$EVAL_TOOLS_DIR/bin:$PATH"
+  export PATH
+fi
+
+exec "$real_opencode" "$@"

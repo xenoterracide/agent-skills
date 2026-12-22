@@ -6,10 +6,10 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import test from "node:test";
 
-const repoRoot = join(import.meta.dirname, "..", "..", "..");
+const repoRoot = join(import.meta.dirname, "..", "..");
 const wrapperDir = join(repoRoot, "scripts", "evals", "bin");
 
 function fakeOpencode(dir) {
@@ -53,7 +53,7 @@ test("the wrapper isolates the child environment", () => {
     const fakeBin = join(dir, "fake");
     fakeOpencode(fakeBin);
     const tools = join(dir, "tools");
-    mkdirSync(join(tools, "bin"));
+    mkdirSync(join(tools, "bin"), { recursive: true });
     const dataHome = join(dir, "host-data");
     hostAuth(dataHome, { opencode: { key: "op-secret", type: "bearer" }, openai: { key: "oa-secret" } });
     const dump = join(dir, "dump");
@@ -95,11 +95,22 @@ test("the wrapper isolates the child environment", () => {
     assert.equal(auth.opencode.key, "op-secret");
 
     const config = JSON.parse(readFileSync(join(root, "config", "opencode", "opencode.json"), "utf8"));
-    assert.equal(config.plugins.length, 1);
-    assert.ok(config.plugins[0].package.endsWith("node_modules/@devtheops/opencode-plugin-otel"));
-    assert.equal(config.plugins[0].options.endpoint, "http://127.0.0.1:4318");
-    assert.equal(config.plugins[0].options.protocol, "http/json");
-    assert.deepEqual(config.plugins[0].options.disabledMetrics, ["all"]);
+    assert.deepEqual(config, {
+      plugins: [
+        {
+          package: join(repoRoot, "node_modules", "@devtheops", "opencode-plugin-otel"),
+          options: {
+            enabled: true,
+            endpoint: "http://127.0.0.1:4318",
+            protocol: "http/json",
+            captureContent: "full",
+            redactSecrets: true,
+            logsEnabled: false,
+            disabledMetrics: ["all"],
+          },
+        },
+      ],
+    });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -171,9 +182,3 @@ test("no real opencode on PATH fails with a clear message", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /no opencode binary on PATH/);
 });
-
-function dirname(path) {
-  const parts = path.split("/");
-  parts.pop();
-  return parts.join("/") || "/";
-}

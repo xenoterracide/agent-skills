@@ -45,7 +45,7 @@
     "lint:eslint": "eslint .",
     "lint:prettier": "prettier --ignore-unknown --cache --check '**'",
     "lint:reuse": "pnpm reuse lint --quiet",
-    "lint:shellcheck": "git ls-files -z -- '*.sh' '.envrc' ':(glob)**/git/hooks/*' | xargs -0 shellcheck",
+    "lint:shellcheck": "git ls-files -z -- '*.sh' '.envrc' ':(glob)**/git/hooks/*' ':(glob)scripts/evals/bin/opencode' | xargs -0 shellcheck",
     "reuse": "uv run --frozen --group dev reuse",
     "skills:catalog": "node scripts/generate-skill-catalog.mjs",
     "skills:check": "node scripts/generate-skill-catalog.mjs --check",
