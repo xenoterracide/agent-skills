@@ -8,8 +8,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 ## Intent
 
-Every `ghb pr verify` example in `skills/git-workflow/references/pull-request.md`
-passes the PR selector.
+Every `ghb pr verify` example in `skills/git-workflow/` passes the PR selector.
 
 ## Why
 
@@ -19,10 +18,11 @@ works.
 
 ## Decisions
 
-- Replace each bare `ghb pr verify` with `ghb pr verify <PR>`.
+- Replace each bare `ghb pr verify` with `ghb pr verify <PR>` in
+  `skills/git-workflow/references/pull-request.md` and
+  `skills/git-workflow/SKILL.md`.
 - Pin the rule with a content test in `scripts/skill-content.test.ts`. The test
-  rejects bare `ghb pr verify` in
-  `skills/git-workflow/references/pull-request.md`.
+  rejects bare `ghb pr verify` in both files.
 - Leave verify examples in other skills unchanged.
 
 ## Non-goals
@@ -33,5 +33,4 @@ works.
 ## Verification
 
 - `pnpm check` passes.
-- `skills/git-workflow/references/pull-request.md` holds no bare
-  `ghb pr verify`.
+- Both git-workflow files hold no bare `ghb pr verify`.

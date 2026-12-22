@@ -28,7 +28,7 @@ Read the reference that matches the task before starting:
 ## Prerequisites
 
 `gh` and `ghb` are required tools, installed and on `PATH`. `ghb pr sync`
-keeps a branch current; `ghb pr verify` settles checks. Without ghb, read
+keeps a branch current; `ghb pr verify <PR>` settles checks. Without ghb, read
 `references/manual-sync.md` for the guarded manual sequence.
 
 ## Required Companion Skills
@@ -61,9 +61,9 @@ These apply to every git workflow activity in this repository:
   cleaned on merge. Prefer `git merge origin/HEAD` over `git rebase` when
   syncing, and commit to the same branch for updates rather than creating new
   branches.
-- **Verify checks before returning.** Run `ghb pr verify` on the draft,
+- **Verify checks before returning.** Run `ghb pr verify <PR>` on the draft,
   review the diff with `git diff` or `gh pr diff`, mark the PR ready with
-  `gh pr ready`, then run `ghb pr verify` again. Do not run `gh pr ready`
+  `gh pr ready`, then run `ghb pr verify <PR>` again. Do not run `gh pr ready`
   before the diff review. Fix failures at any step. Notify the human with
   `[repo#NNN](url)` — see `pull-request.md`, `Draft, Ready, and Checks`.
 

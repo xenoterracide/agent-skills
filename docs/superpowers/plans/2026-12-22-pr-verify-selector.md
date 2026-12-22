@@ -8,9 +8,9 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Pass the PR selector in every `ghb pr verify` example in `skills/git-workflow/references/pull-request.md`.
+**Goal:** Pass the PR selector in every `ghb pr verify` example in `skills/git-workflow/references/pull-request.md` and `skills/git-workflow/SKILL.md`.
 
-**Architecture:** Replace six bare commands in one reference file. Add one content test in `scripts/skill-content.test.ts`.
+**Architecture:** Replace bare commands in the reference and the skill entrypoint. Add one content test in `scripts/skill-content.test.ts`.
 
 **Tech Stack:** Markdown skill, Vitest, pnpm.
 
@@ -18,9 +18,10 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 ## Global Constraints
 
-- Scope the edit to `skills/git-workflow/references/pull-request.md`.
+- Scope the edit to `skills/git-workflow/references/pull-request.md` and
+  `skills/git-workflow/SKILL.md`.
 - Each verify example uses `ghb pr verify <PR>`.
-- No bare `ghb pr verify` remains in that file.
+- No bare `ghb pr verify` remains in either file.
 - Do not change verify examples in other skills.
 - Markdown prose follows `hemingway`.
 
@@ -28,8 +29,8 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 - A prose command without backticks still counts. Pin: the regex matches
   `ghb pr verify` with any following text except ` <PR>`.
-- Other skills keep their existing examples. Pin: the test reads only
-  `skills/git-workflow/references/pull-request.md`.
+- Other skills keep their existing examples. Pin: the test reads only the two
+  git-workflow files.
 
 ---
 
@@ -38,6 +39,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 **Files:**
 
 - Modify: `skills/git-workflow/references/pull-request.md:30,52,102,118,125,134`
+- Modify: `skills/git-workflow/SKILL.md:31,64,66`
 - Test: `scripts/skill-content.test.ts`
 
 **Interfaces:**
@@ -51,10 +53,11 @@ Append to `scripts/skill-content.test.ts`:
 
 ```ts
 it("passes the PR selector to ghb pr verify", () => {
-  const reference = readFileSync("skills/git-workflow/references/pull-request.md", "utf8");
-
-  expect(reference).toContain("`ghb pr verify <PR>`");
-  expect(reference).not.toMatch(/ghb pr verify(?! <PR>)/);
+  for (const path of ["skills/git-workflow/references/pull-request.md", "skills/git-workflow/SKILL.md"]) {
+    const text = readFileSync(path, "utf8");
+    expect(text).toContain("`ghb pr verify <PR>`");
+    expect(text).not.toMatch(/ghb pr verify(?! <PR>)/);
+  }
 });
 ```
 
@@ -65,8 +68,9 @@ Expected: FAIL — `not.toMatch` finds bare `ghb pr verify`.
 
 - [ ] **Step 3: Add the PR selector to each verify example**
 
-Replace each of the six bare `ghb pr verify` occurrences in
-`skills/git-workflow/references/pull-request.md` with `ghb pr verify <PR>`.
+Replace each bare `ghb pr verify` occurrence in
+`skills/git-workflow/references/pull-request.md` and
+`skills/git-workflow/SKILL.md` with `ghb pr verify <PR>`.
 
 - [ ] **Step 4: Run the test to verify it passes**
 
@@ -81,7 +85,7 @@ Expected: PASS.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add skills/git-workflow/references/pull-request.md scripts/skill-content.test.ts
+git add skills/git-workflow/references/pull-request.md skills/git-workflow/SKILL.md scripts/skill-content.test.ts
 git commit -m "fix(skills): pass PR selector to ghb pr verify"
 ```
 

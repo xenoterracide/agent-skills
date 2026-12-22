@@ -241,10 +241,11 @@ it("commits implementation plans", () => {
 });
 
 it("passes the PR selector to ghb pr verify", () => {
-  const reference = readFileSync("skills/git-workflow/references/pull-request.md", "utf8");
-
-  expect(reference).toContain("`ghb pr verify <PR>`");
-  expect(reference).not.toMatch(/ghb pr verify(?! <PR>)/);
+  for (const path of ["skills/git-workflow/references/pull-request.md", "skills/git-workflow/SKILL.md"]) {
+    const text = readFileSync(path, "utf8");
+    expect(text).toContain("`ghb pr verify <PR>`");
+    expect(text).not.toMatch(/ghb pr verify(?! <PR>)/);
+  }
 });
 
 it("makes implement work from a plan", () => {
