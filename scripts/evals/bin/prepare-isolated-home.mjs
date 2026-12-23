@@ -48,7 +48,13 @@ function liveCredential() {
           " ORDER BY time_updated DESC LIMIT 1",
       )
       .get();
-    return row === undefined ? undefined : JSON.parse(row.value);
+    if (row === undefined) return undefined;
+    const credential = JSON.parse(row.value);
+    return typeof credential === "object" && credential !== null ? credential : undefined;
+  } catch {
+    // A schema change or a corrupt row falls back to auth.json. The
+    // parse error message can embed the row value; never let it out.
+    return undefined;
   } finally {
     db.close();
   }

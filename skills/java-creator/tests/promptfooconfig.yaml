@@ -34,6 +34,8 @@ tests:
         value: file://../../../scripts/evals/assertions.mjs:consulted
         config:
           skill: java-creator
+  # Same prompt on purpose: this asserts java-creator pulls
+  # coding-standards in, not coding-standards' own trigger.
   - description: applies coding-standards as a companion
     vars:
       prompt: modify the App class so the greeting is uppercase

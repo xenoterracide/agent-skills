@@ -119,7 +119,13 @@ test("the wrapper isolates the child environment", () => {
     hostCatalog(join(dir, "host-cache"), { "opencode-go": { api: "https://example.test/go" } });
 
     const result = spawnSync("opencode", ["serve", "--port", "0"], {
-      env: hostEnv(dir, { EVAL_TOOLS_DIR: tools }),
+      env: hostEnv(dir, {
+        EVAL_TOOLS_DIR: tools,
+        GH_TOKEN: "gh-secret",
+        GITHUB_TOKEN: "github-secret",
+        GH_ENTERPRISE_TOKEN: "ghe-secret",
+        ANTHROPIC_API_KEY: "anthropic-secret",
+      }),
       encoding: "utf8",
     });
     assert.equal(result.status, 42, result.stderr);
@@ -211,6 +217,37 @@ test("the auth file is the credential fallback without a database", () => {
 
     const result = spawnSync("opencode", ["serve"], { env: hostEnv(dir), encoding: "utf8" });
     assert.equal(result.status, 42, result.stderr);
+
+    const auth = JSON.parse(readFileSync(join(root, "data", "opencode", "auth.json"), "utf8"));
+    assert.deepEqual(auth, { opencode: entry, "opencode-go": entry });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the auth file is the fallback when the database row is corrupt", () => {
+  const dir = scratch();
+  try {
+    const root = join(dir, "root");
+    mkdirSync(root);
+    fakeOpencode(join(dir, "fake"));
+    const entry = { key: "op-secret", type: "api" };
+    hostAuth(join(dir, "host-data"), { opencode: entry });
+    hostDb(join(dir, "host-data"), [
+      {
+        id: "cred-bad",
+        integration_id: "opencode",
+        label: "Default",
+        value: "not-json{(",
+        active: 1,
+        time_updated: 1,
+      },
+    ]);
+    hostCatalog(join(dir, "host-cache"), { "opencode-go": { api: "https://example.test/go" } });
+
+    const result = spawnSync("opencode", ["serve"], { env: hostEnv(dir), encoding: "utf8" });
+    assert.equal(result.status, 42, result.stderr);
+    assert.doesNotMatch(result.stderr, /not-json/);
 
     const auth = JSON.parse(readFileSync(join(root, "data", "opencode", "auth.json"), "utf8"));
     assert.deepEqual(auth, { opencode: entry, "opencode-go": entry });

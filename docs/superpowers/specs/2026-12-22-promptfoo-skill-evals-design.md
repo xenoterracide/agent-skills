@@ -90,11 +90,13 @@ Each `callApi` runs one isolated turn:
    `location.directory` from the hook's `working_dir` and the configured
    model.
 4. Sends `POST /api/session/{id}/prompt` with `{ text, delivery:
-"queue" }` and keeps the returned user message id as the turn anchor.
+"queue" }`.
 5. Polls `GET /api/session/active` until the session is absent, then
-   reads `GET /api/session/{id}/message`. Assistant entries after the
-   anchor yield the output text, token usage, cost, and the `skill`
-   tool calls for the provider metadata.
+   reads `GET /api/session/{id}/message`. The session is fresh, so every
+   message belongs to this turn. Assistant entries yield the output
+   text, token usage, cost, and the `skill` tool calls for the provider
+   metadata. The read fails closed if it ever hits the API's
+   200-message cap instead of grading a truncated turn.
 6. Deletes the session and stops the server.
 
 `evaluateOptions.maxConcurrency: 1`, `repeat: 3`, and `timeoutMs`
@@ -233,7 +235,9 @@ Promptfoo's `--filter-pattern` selects named cases.
 Add dev dependencies:
 
 - `promptfoo`
-- `@opencode-ai/sdk`
+- `@opencode-ai/sdk` — no repo source imports it; Promptfoo peers on
+  it, and the isolated pnpm tree needs the direct devDep to satisfy
+  that peer
 - `@devtheops/opencode-plugin-otel` 2.x
 - the `@opencode-ai/sdk` `cross-spawn` override required by Promptfoo's
   OpenCode provider docs
@@ -247,22 +251,22 @@ Use Promptfoo built-ins where they match the old contract. Use shared
 JavaScript assertion modules for transcript-derived checks. Attach the case's
 expected values through assertion `config`.
 
-| Old assertion     | Promptfoo assertion                                                                                                                                                                                                                                                                                       |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Skill loaded      | JavaScript `consulted` on the primary skill: a non-error `skill` tool call, or a trace read of `skills/<skill>/SKILL.md`. On OpenCode 2 the weak model alternates between the tool and reading the skill file — both put the skill content in context — and a tool-only check failed half the pilot runs. |
-| Loaded first      | JavaScript check over `context.metadata.skillCalls` in order: first non-error entry is the expected skill.                                                                                                                                                                                                |
-| Companion loaded  | JavaScript `consulted` for each companion.                                                                                                                                                                                                                                                                |
-| Reference read    | JavaScript check over trace spans: a `read` span on the path, or a shell command touching it. The weak model alternates between the read tool and `cat`, and both failed a tool-only check in the pilot.                                                                                                  |
-| Command present   | JavaScript check over trace spans. Join `shell` span commands in start order and match with regex. OpenCode 2 renamed the bash tool `shell`.                                                                                                                                                              |
-| Command forbidden | JavaScript check over the same command text. Fail when any pattern matches.                                                                                                                                                                                                                               |
-| Event             | JavaScript check for a failed `question` tool span with error status. This replaces the old terminal marker `✗ Asked 1 question failed`.                                                                                                                                                                  |
-| Prose includes    | JavaScript check on final assistant text after the old prose filter: drop fenced and indented code, remove inline code, drop tool-marker lines. Match substring or regex.                                                                                                                                 |
-| Prose excludes    | Same filtered prose. Fail when any pattern matches.                                                                                                                                                                                                                                                       |
-| Fixture path      | Passed to the workspace hook.                                                                                                                                                                                                                                                                             |
-| Repo setup        | Passed to the workspace hook.                                                                                                                                                                                                                                                                             |
-| `gh`/`ghb` state  | Passed to the workspace hook.                                                                                                                                                                                                                                                                             |
-| Model             | Provider config.                                                                                                                                                                                                                                                                                          |
-| Repeat count      | Promptfoo repeat option.                                                                                                                                                                                                                                                                                  |
+| Old assertion     | Promptfoo assertion                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skill loaded      | JavaScript `consulted` on the primary skill: a non-error `skill` tool call, or a read span or printer shell segment touching `skills/<skill>/SKILL.md`. On OpenCode 2 the weak model alternates between the tool and reading the skill file — both put the skill content in context — and a tool-only check failed half the pilot runs. |
+| Loaded first      | JavaScript check over `context.metadata.skillCalls` in order: first non-error entry is the expected skill.                                                                                                                                                                                                                              |
+| Companion loaded  | JavaScript `consulted` for each companion.                                                                                                                                                                                                                                                                                              |
+| Reference read    | JavaScript check over trace spans: a `read` span on the path, or a shell command segment that prints it. The weak model alternates between the read tool and `cat`, and both failed a tool-only check in the pilot.                                                                                                                     |
+| Command present   | JavaScript check over trace spans. Join `shell` span commands in start order and match with regex. OpenCode 2 renamed the bash tool `shell`.                                                                                                                                                                                            |
+| Command forbidden | JavaScript check over the same command text. Fail when any pattern matches.                                                                                                                                                                                                                                                             |
+| Event             | JavaScript check for a failed `question` tool span with error status. This replaces the old terminal marker `✗ Asked 1 question failed`.                                                                                                                                                                                                |
+| Prose includes    | JavaScript check on final assistant text after the old prose filter: drop fenced and indented code, remove inline code, drop tool-marker lines. Match substring or regex.                                                                                                                                                               |
+| Prose excludes    | Same filtered prose. Fail when any pattern matches.                                                                                                                                                                                                                                                                                     |
+| Fixture path      | Passed to the workspace hook.                                                                                                                                                                                                                                                                                                           |
+| Repo setup        | Passed to the workspace hook.                                                                                                                                                                                                                                                                                                           |
+| `gh`/`ghb` state  | Passed to the workspace hook.                                                                                                                                                                                                                                                                                                           |
+| Model             | Provider config.                                                                                                                                                                                                                                                                                                                        |
+| Repeat count      | Promptfoo repeat option.                                                                                                                                                                                                                                                                                                                |
 
 Each old helper maps to one or more YAML assertions. Tests with
 `loadEvent: false` omit the skill check for the routed skill and assert the
@@ -311,10 +315,11 @@ Do the migration in one change. Do not keep both eval definitions.
 - **Question hangs.** Deny the `question` permission so the tool fails fast
   instead of blocking the eval.
 - **Host wandering.** The shell tool runs without a filesystem sandbox, and a
-  confused model may search outside the workspace. Assertions only credit
-  skill consults and reference paths, so host reads cannot fake a pass, but
-  they burn tokens and time. Keep prompts and fixtures concrete enough that
-  the model does not need to go looking.
+  confused model may search outside the workspace. A consult counts only
+  through the skill tool, a read span, or a shell segment that prints the
+  file — naming a path does not pass — but wandering still burns tokens and
+  time. Keep prompts and fixtures concrete enough that the model does not
+  need to go looking.
 - **Stub detection.** Keep stubs outside the workspace. Use neutral workspace
   names under the system temp directory.
 - **Cost.** Evals remain on demand and never run in CI. Repeat count defaults

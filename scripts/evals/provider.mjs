@@ -124,6 +124,7 @@ function startServer({ providerID, traceparent, signal }) {
         stdio: ["ignore", "pipe", "inherit"],
       });
       let buffer = "";
+      let bannered = false;
       const timer = setTimeout(() => {
         child.kill("SIGKILL");
         reject(new Error(`opencode server did not listen on port ${port}`));
@@ -143,9 +144,11 @@ function startServer({ providerID, traceparent, signal }) {
         reject(error);
       });
       child.stdout.on("data", (chunk) => {
+        if (bannered) return;
         buffer += chunk;
         const match = bannerPattern.exec(buffer);
         if (match) {
+          bannered = true;
           clearTimeout(timer);
           signal?.removeEventListener("abort", onAbort);
           resolve({ child, api: makeApi(match[1], password) });
@@ -192,7 +195,12 @@ async function sessionIdle(api, sessionID) {
 }
 
 async function fetchMessages(api, sessionID) {
-  return (await api.get(`/api/session/${sessionID}/message?order=asc&limit=200`))?.data ?? [];
+  const messages = (await api.get(`/api/session/${sessionID}/message?order=asc&limit=200`))?.data ?? [];
+  // The API caps the limit at 200. A single eval turn stays far below
+  // that; hitting the cap means the tail was dropped, so fail closed
+  // rather than grade a truncated turn.
+  if (messages.length === 200) throw new Error("message list hit the 200 cap; page it");
+  return messages;
 }
 
 export class OpenCodeEvalProvider {

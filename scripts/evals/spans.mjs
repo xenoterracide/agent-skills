@@ -41,14 +41,25 @@ export function shellCommands(spans) {
     .filter((command) => typeof command === "string");
 }
 
+// A shell command counts as access only when one of its segments
+// prints the file's content. find, ls, echo, and rm name paths without
+// reading them, and crediting a name would let a locate pass for a read.
+const PRINTERS = new Set(["awk", "cat", "egrep", "fgrep", "grep", "head", "less", "more", "nl", "rg", "sed", "tail"]);
+
+function printedPaths(command) {
+  return command.split(/&&|\|\||;|\|/).flatMap((segment) => {
+    const tokens = segment
+      .trim()
+      .split(/[\s'"]+/)
+      .filter(Boolean);
+    return PRINTERS.has(tokens[0]) ? tokens.slice(1) : [];
+  });
+}
+
 // The model reaches file content through the read tool or through shell
-// commands. Both put the bytes in context, so both count as access.
+// printers. Both put the bytes in context, so both count as access.
 export function accessedPaths(spans) {
-  const tokens = shellCommands(spans)
-    .join("\n")
-    .split(/[\s;&|()<>'"]+/)
-    .filter(Boolean);
-  return [...readPaths(spans), ...tokens];
+  return [...readPaths(spans), ...shellCommands(spans).flatMap(printedPaths)];
 }
 
 export function questionFailure(spans) {

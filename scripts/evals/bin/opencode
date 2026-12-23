@@ -35,6 +35,10 @@ fi
 
 root=${EVAL_ISOLATION_ROOT:-}
 if [ -z "$root" ]; then
+  # Own-root mode exists for manual debugging. The eval flow always
+  # passes EVAL_ISOLATION_ROOT and removes it; exec makes a trap
+  # impossible here, so this root outlives the run and must be removed
+  # by hand. It holds a seeded credential until then.
   root=$(mktemp -d "${TMPDIR:-/tmp}/opencode-evals-XXXXXXXX")
 fi
 

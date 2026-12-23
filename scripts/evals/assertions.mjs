@@ -92,7 +92,7 @@ export function commands(output, context) {
   for (const pattern of context.config?.forbidden ?? []) {
     const regex = compile(pattern);
     if (regex.test(joined)) {
-      return result(false, `a bash command matches forbidden ${regex}`);
+      return result(false, `a shell command matches forbidden ${regex}`);
     }
   }
   return result(true, "required commands present, none forbidden");

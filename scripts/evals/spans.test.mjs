@@ -58,9 +58,19 @@ test("shellCommands lists commands in start order", () => {
   assert.deepEqual(shellCommands(spans), ["first", "second"]);
 });
 
-test("accessedPaths combines read paths with shell command tokens", () => {
+test("accessedPaths combines read paths with printed shell paths", () => {
   const spans = [read("/w/SKILL.md", 1), shell("cat references/immutables.md && ls -la", 2)];
-  assert.deepEqual(accessedPaths(spans), ["/w/SKILL.md", "cat", "references/immutables.md", "ls", "-la"]);
+  assert.deepEqual(accessedPaths(spans), ["/w/SKILL.md", "references/immutables.md"]);
+});
+
+test("accessedPaths credits mid-chain printers and ignores path namers", () => {
+  const spans = [
+    shell("ls -R skills/java-creator; cat skills/java-creator/references/hibernate.md", 1),
+    shell("find . -name immutables.md", 2),
+    shell("echo 'skills/java-creator/SKILL.md'", 3),
+    shell("stat references/immutables.md", 4),
+  ];
+  assert.deepEqual(accessedPaths(spans), ["skills/java-creator/references/hibernate.md"]);
 });
 
 test("questionFailure reports a failed question span", () => {
