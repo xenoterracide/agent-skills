@@ -24,8 +24,9 @@ transcript parsing, sandboxing, and eval-only Vitest wiring.
   which ignores the provider entry's `env` map. `run.mjs` exports the
   isolation root, the provider id, and a generated
   `OPENCODE_SERVER_PASSWORD`.
-- `apiKeyRequired: false` in provider config. The credential lives in
-  the isolated OpenCode auth store; a Promptfoo-side
+- `apiKeyRequired: false` in provider config — Promptfoo's eval
+  preflight reads this knob when it demands an API key. The credential
+  lives in the isolated OpenCode auth store; a Promptfoo-side
   `OPENCODE_API_KEY` would shadow the gateway auth.
 - `tools: {"*": true}` in provider config. Promptfoo's agentic default
   is a read-only sandbox — `tools: {"*": false}` plus glob, grep,
@@ -255,6 +256,25 @@ shared provider block. No environment variable selects the model.
 `evaluateOptions.repeat: 3` makes every case run three times. A case passes
 only when every run passes. `--repeat 1` gives a fast wording check.
 Promptfoo's `--filter-pattern` selects named cases.
+
+### Porting notes
+
+Behaviors the pilot does not exercise but later ports will meet:
+
+- Output is the final assistant message only, not the joined turn text
+  the old harness graded. A `prose` assertion grades the final message.
+  Revisit before porting a case whose expected prose appears only in a
+  mid-turn progress note.
+- `skillFirst` reads provider metadata, which the native provider
+  derives from the final assistant message — a skill tool that fires
+  early in the turn is invisible to it. Fix or retire it before
+  porting; the pilot uses the span-based `consulted` instead.
+- The busy-wait deadline reads the provider config's `timeoutMs`
+  (default 360000). It is separate from `evaluateOptions.timeoutMs`,
+  which bounds the whole call.
+- Remote sessions are fenced: with `baseUrl` the patched provider
+  throws, because the raw-fetch transport needs a server it owns. No
+  repository config sets `baseUrl`.
 
 ### Dependencies
 

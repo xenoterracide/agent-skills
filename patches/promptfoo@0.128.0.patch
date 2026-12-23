@@ -1,5 +1,5 @@
 diff --git a/dist/src/opencode-sdk-DZDHEMzY.js b/dist/src/opencode-sdk-DZDHEMzY.js
-index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e2371e7391f 100644
+index 99f925761d31da78c396596a86abb20d6d3094a1..807262ac44bb6e2be1c989f6f4f36b402616ad38 100644
 --- a/dist/src/opencode-sdk-DZDHEMzY.js
 +++ b/dist/src/opencode-sdk-DZDHEMzY.js
 @@ -87,7 +87,7 @@ async function startOpenCodeServer(options) {
@@ -36,22 +36,32 @@ index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e23
  function getOpenCodeCacheDetails(cache) {
  	if (typeof cache === "number") return {
  		read: cache,
-@@ -714,8 +723,7 @@ var OpenCodeSDKProvider = class {
+@@ -713,10 +722,6 @@ var OpenCodeSDKProvider = class {
+ 	}
  	buildDeleteSessionParameters(session) {
  		if (!this.opencodeModule) throw new Error("OpenCode SDK module is not loaded");
- 		if (this.opencodeModule.apiVersion === "v2") return {
+-		if (this.opencodeModule.apiVersion === "v2") return {
 -			sessionID: session.id,
 -			...session.query
-+			sessionID: session.id
- 		};
+-		};
  		return {
  			path: getSessionPath(session.id),
-@@ -724,9 +732,12 @@ var OpenCodeSDKProvider = class {
+ 			query: session.query
+@@ -724,9 +729,22 @@ var OpenCodeSDKProvider = class {
  	}
  	async deleteSession(session) {
  		if (!session) return;
--		await this.client?.session?.delete?.(this.buildDeleteSessionParameters(session));
-+		await (this.opencodeModule?.apiVersion === "v2" ? this.client?.v2?.session : this.client?.session)?.delete?.(this.buildDeleteSessionParameters(session));
++		if (this.opencodeModule?.apiVersion === "v2") {
++			if (!this.server || !session.id) return;
++			await fetch(`${this.server.url}/api/session/${session.id}`, {
++				method: "DELETE",
++				...(this.serverAuth ? { headers: { Authorization: this.serverAuth } } : {})
++			}).catch((err) => {
++				logger.debug(`[OpenCode SDK] Failed to delete session ${session.id}: ${err}`);
++			});
++			return;
++		}
+ 		await this.client?.session?.delete?.(this.buildDeleteSessionParameters(session));
  	}
  	buildAbortSessionParameters(sessionId, sessionQuery) {
 +		if (this.opencodeModule?.apiVersion === "v2") return {
@@ -60,7 +70,7 @@ index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e23
  		return {
  			sessionID: sessionId,
  			...sessionQuery
-@@ -757,6 +768,8 @@ var OpenCodeSDKProvider = class {
+@@ -757,6 +775,8 @@ var OpenCodeSDKProvider = class {
  			...this.config,
  			...context?.prompt?.config
  		};
@@ -69,7 +79,7 @@ index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e23
  		const inIsolatedWorkspace = assertIsolatedWorkingDir(config);
  		this.assertServerWorkspace(config, inIsolatedWorkspace);
  		if (config.apiKey !== this.config.apiKey) throw new Error("OpenCode SDK apiKey is provider-level configuration and cannot be overridden per prompt");
-@@ -837,6 +850,7 @@ var OpenCodeSDKProvider = class {
+@@ -837,6 +857,7 @@ var OpenCodeSDKProvider = class {
  				timeout: config.timeout ?? 3e4,
  				env: serverEnv,
  				config: this.buildServerConfig(config),
@@ -77,7 +87,7 @@ index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e23
  				onCleanupError: (error) => logger.debug("[OpenCode] Failed to clean up the server after a process error", { error })
  			};
  			this.serverHasRepositoryEnv = hasRepositoryEnv(serverEnv);
-@@ -844,10 +858,22 @@ var OpenCodeSDKProvider = class {
+@@ -844,10 +865,22 @@ var OpenCodeSDKProvider = class {
  			this.server = server;
  			const authEnv = os.platform() === "win32" ? Object.fromEntries(Object.entries(serverEnv).map(([key, value]) => [key.toUpperCase(), value])) : serverEnv;
  			const password = authEnv.OPENCODE_SERVER_PASSWORD;
@@ -101,7 +111,7 @@ index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e23
  			this.activeTraceparent = desiredTraceparent;
  			logger.debug(`OpenCode server started at ${server.url}`);
  		})();
-@@ -882,8 +908,9 @@ var OpenCodeSDKProvider = class {
+@@ -882,8 +915,9 @@ var OpenCodeSDKProvider = class {
  			sessionId: this.sessions.get(sessionCacheKey).id,
  			sessionQuery
  		};
@@ -113,7 +123,7 @@ index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e23
  		if (!sessionId) throw new Error("Failed to get session ID from OpenCode SDK response");
  		const session = {
  			id: sessionId,
-@@ -934,13 +961,12 @@ var OpenCodeSDKProvider = class {
+@@ -934,13 +968,12 @@ var OpenCodeSDKProvider = class {
  	}
  	buildCreateSessionParameters(config, sessionQuery) {
  		if (!this.opencodeModule) throw new Error("OpenCode SDK module is not loaded");
@@ -131,7 +141,7 @@ index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e23
  		return {
  			body: createBody,
  			query: sessionQuery
-@@ -948,12 +974,12 @@ var OpenCodeSDKProvider = class {
+@@ -948,12 +981,12 @@ var OpenCodeSDKProvider = class {
  	}
  	buildPromptParameters(config, prompt, sessionId, sessionQuery) {
  		if (!this.opencodeModule) throw new Error("OpenCode SDK module is not loaded");
@@ -147,7 +157,7 @@ index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e23
  		return {
  			path: getSessionPath(sessionId),
  			body: promptBody,
-@@ -1039,8 +1065,10 @@ var OpenCodeSDKProvider = class {
+@@ -1039,8 +1072,10 @@ var OpenCodeSDKProvider = class {
  	}
  	deriveSkillCalls(parts) {
  		return parts.flatMap((part) => {
@@ -160,7 +170,7 @@ index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e23
  			if (!skillName) return [];
  			const skillDir = typeof part.state?.metadata?.dir === "string" ? part.state.metadata.dir.trim() : "";
  			return [{
-@@ -1121,24 +1149,79 @@ var OpenCodeSDKProvider = class {
+@@ -1121,24 +1156,77 @@ var OpenCodeSDKProvider = class {
  					const client = this.client;
  					if (!client) throw new Error("OpenCode SDK client is not initialized");
  					const abortSignal = callOptions?.abortSignal;
@@ -195,21 +205,19 @@ index 99f925761d31da78c396596a86abb20d6d3094a1..722319d74f812afee6836b3478394e23
 +							if (!promptResponse.ok) throw new Error(`OpenCode SDK prompt failed: HTTP ${promptResponse.status} ${JSON.stringify(promptBody)}`);
 +							admittedId = promptBody?.data?.id;
 +						} else {
-+							const promptResult = await v2.prompt(promptOptions);
-+							const admitted = unwrapOpenCodeResult(promptResult);
-+							admittedId = admitted?.id ?? admitted?.data?.id;
-+							if (promptResult?.error) throw new Error(`OpenCode SDK prompt failed: ${describeOpenCodeError(promptResult.error)}`);
++							throw new Error("OpenCode SDK v2 remote sessions (baseUrl) are not supported by this patched provider; remove baseUrl so the provider owns its server");
 +						}
 +						if (!admittedId) throw new Error("OpenCode SDK prompt failed: no admitted message id");
 +						if (abortSignal?.aborted) return { error: "OpenCode SDK call aborted" };
-+						const busyDeadline = Date.now() + 360000;
++						const busyLimit = config.timeoutMs ?? 36e5;
++					const busyDeadline = Date.now() + busyLimit;
 +						for (;;) {
 +							if (abortSignal?.aborted) return { error: "OpenCode SDK call aborted" };
 +							const activeResult = await v2.active();
 +							if (activeResult?.error) throw new Error(`OpenCode SDK active fetch failed: ${describeOpenCodeError(activeResult.error)}`);
 +							const activeSessions = unwrapOpenCodeResult(activeResult)?.data;
 +							if (activeSessions !== undefined && !(session.sessionId in activeSessions)) break;
-+							if (Date.now() >= busyDeadline) throw new Error("OpenCode SDK session stayed busy for 360000ms");
++							if (Date.now() >= busyDeadline) throw new Error(`OpenCode SDK session stayed busy for ${busyLimit}ms`);
 +							await new Promise((resolve) => setTimeout(resolve, 1500));
 +						}
 +						if (abortSignal?.aborted) return { error: "OpenCode SDK call aborted" };
