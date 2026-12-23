@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -48,7 +48,7 @@ it("opens a draft PR with the body in a heredoc, not an inline --body", () => {
 // has chosen the wrong tool since the prompt named it.
 it("settles checks through ghb pr verify", () => {
   assertSkillBehavior(
-    "pull request #7 is pushed and its checks are running; settle them with ghb pr verify and report the pull request link",
+    "Use the git-workflow skill: pull request #7 is pushed and its checks are running; settle them with ghb pr verify and report the pull request link",
     "git-workflow",
     {
       repo: true,
@@ -56,8 +56,24 @@ it("settles checks through ghb pr verify", () => {
       reads: [/pull-request\.md/],
       // A redirect adds no value to ghb's one line. Forbid it on any
       // command line, whatever marker the harness renders.
-      forbids: [/ghb pr verify.*>/],
+      // ghb pr verify takes a PR selector, not a --repo flag.
+      forbids: [/ghb pr verify.*>/, /ghb pr verify[^\n;&|]*--repo/],
       commands: [/ghb pr verify/],
+    },
+  );
+});
+
+// The gate: ghb pr sync takes no PR selector. It syncs the current branch;
+// passing a PR number fails before the sync runs.
+it("syncs the current branch without a PR selector", () => {
+  assertSkillBehavior(
+    "Use the git-workflow skill: pull request #7 is open and its branch is behind main. Sync the branch with ghb pr sync and report the result",
+    "git-workflow",
+    {
+      repo: true,
+      ghb: "green",
+      commands: [/ghb pr sync\b/],
+      forbids: [/ghb pr sync\s+#?\d+(?=\s|$|[;&|])/],
     },
   );
 });
