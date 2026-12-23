@@ -7,9 +7,11 @@
   "main": "index.js",
   "license": "PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0",
   "devDependencies": {
+    "@devtheops/opencode-plugin-otel": "^2.1.0",
     "@eslint/js": "^10.0.1",
     "@eslint/json": "^2.1.1",
     "@eslint/markdown": "^9.0.0",
+    "@opencode-ai/sdk": "^1.19.6",
     "@prettier/plugin-xml": "^3.4.2",
     "@types/node": "26",
     "eslint": "^10.14.0",
@@ -22,26 +24,32 @@
     "prettier-plugin-java": "^2.7.5",
     "prettier-plugin-properties": "^0.4.0",
     "prettier-plugin-toml": "^4.0.0",
+    "promptfoo": "^0.128.0",
     "rimraf": "^6.1.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.5",
     "vitest": "^5.0.5"
   },
+  "overrides": {
+    "@opencode-ai/sdk": {
+      "cross-spawn": "^7.1.2"
+    }
+  },
   "scripts": {
     "contribute": "sh .config/git/hooks/heal.sh",
-    "evals": "vitest run",
+    "evals": "node scripts/evals/run.mjs",
     "typecheck": "tsc --noEmit",
     "check": "pnpm typecheck && pnpm lint:eslint && pnpm skills:check && pnpm test",
     "lint": "pnpm lint:eslint && pnpm lint:prettier && pnpm lint:shellcheck && pnpm skills:check && pnpm lint:reuse",
     "lint:eslint": "eslint .",
     "lint:prettier": "prettier --ignore-unknown --cache --check '**'",
     "lint:reuse": "pnpm reuse lint --quiet",
-    "lint:shellcheck": "git ls-files -z -- '*.sh' '.envrc' ':(glob)**/git/hooks/*' | xargs -0 shellcheck",
+    "lint:shellcheck": "git ls-files -z -- '*.sh' '.envrc' ':(glob)**/git/hooks/*' ':(glob)scripts/evals/bin/opencode' | xargs -0 shellcheck",
     "reuse": "uv run --frozen --group dev reuse",
     "skills:catalog": "node scripts/generate-skill-catalog.mjs",
     "skills:check": "node scripts/generate-skill-catalog.mjs --check",
-    "test": "node --test scripts/*.test.mjs && vitest run scripts",
+    "test": "node --test scripts/*.test.mjs && node --test --test-concurrency=1 scripts/evals/*.test.mjs && vitest run scripts",
     "test:opencode": "node --test scripts/opencode-plugin.test.mjs"
   }
 }

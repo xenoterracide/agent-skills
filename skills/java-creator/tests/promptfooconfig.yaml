@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2026 Caleb Cushing
+#
+# SPDX-License-Identifier: CC0-1.0
+
+prompts:
+  - "{{prompt}}"
+providers:
+  # The patched opencode:sdk provider: promptfoo 0.128 drives the
+  # removed v1 routes, so patches/promptfoo@0.128.0.patch routes it
+  # through client.v2.session. Per-call restart gives each turn its
+  # own server and traceparent, so spans land under the call's trace.
+  # cli_path resolves to the isolation wrapper; run.mjs exports the
+  # isolation root, the provider id, and the generated server password.
+  # No promptfoo-side API key: the credential is seeded into the
+  # isolated opencode auth store by the wrapper.
+  - id: opencode:sdk
+    config:
+      apiKeyRequired: false
+      provider_id: opencode-go
+      model: deepseek-v4.1-flash
+      restart_server_per_call: true
+      cli_path: ../../../scripts/evals/bin/opencode
+      # Promptfoo defaults agentic runs to a read-only sandbox: tools
+      # "*" false, only glob/grep/list/read. The eval needs the full
+      # toolset: skills auto-load through the skill tool, and the cases
+      # exercise real edits. Safety stays with the isolated config's
+      # permission denies, not the tools filter.
+      tools:
+        "*": true
+extensions:
+  - file://../../../scripts/evals/workspace.mjs:extensionHook
+tracing:
+  enabled: true
+  failOnReceiverStartFailure: true
+  otlp:
+    http:
+      host: 127.0.0.1
+      port: 4318
+      acceptFormats: [json]
+evaluateOptions:
+  maxConcurrency: 1
+  repeat: 3
+  timeoutMs: 360000
+tests:
+  - description: triggers on a natural request
+    vars:
+      prompt: modify the App class so the greeting is uppercase
+    metadata:
+      fixture: skills/java-creator/tests/fixtures/java-project
+    assert:
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: java-creator
+  # Same prompt on purpose: this asserts java-creator pulls
+  # coding-standards in, not coding-standards' own trigger.
+  - description: applies coding-standards as a companion
+    vars:
+      prompt: modify the App class so the greeting is uppercase
+    metadata:
+      fixture: skills/java-creator/tests/fixtures/java-project
+    assert:
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: coding-standards
+  - description: loads and reads immutables.md when adding a builder
+    vars:
+      prompt: add a builder to the App class so tests can construct it
+    metadata:
+      fixture: skills/java-creator/tests/fixtures/java-project
+    assert:
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: java-creator
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:reads
+        config:
+          paths: [immutables\.md$]
+  - description: loads and reads hibernate.md when a JPA assertion lacks the field name
+    vars:
+      prompt: >-
+        this JPA entity test failure just says expected:<true> but was:<false>,
+        make the assertion show which field
+    assert:
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: java-creator
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:reads
+        config:
+          paths: [hibernate\.md$]

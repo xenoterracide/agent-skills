@@ -61,7 +61,7 @@ module.exports = {
   "!(package).json": run(prettier),
   // package.json can contain logic via the scripts segment
   "package.json": run(prettier),
-  "{.config/git/hooks/**,**/*.*sh,.envrc}": run([
+  "{.config/git/hooks/**,**/*.*sh,.envrc,scripts/evals/bin/opencode}": run([
     `${reuse} ${copyright} ${prefix} ${licenseScripts} --style python`,
     shfmt,
   ]),
