@@ -5,10 +5,28 @@
 prompts:
   - "{{prompt}}"
 providers:
-  - id: file://../../../scripts/evals/provider.mjs
+  # The patched opencode:sdk provider: promptfoo 0.128 drives the
+  # removed v1 routes, so patches/promptfoo@0.128.0.patch routes it
+  # through client.v2.session. Per-call restart gives each turn its
+  # own server and traceparent, so spans land under the call's trace.
+  # cli_path resolves to the isolation wrapper; run.mjs exports the
+  # isolation root, the provider id, and the generated server password.
+  # No promptfoo-side API key: the credential is seeded into the
+  # isolated opencode auth store by the wrapper.
+  - id: opencode:sdk
     config:
+      apiKeyRequired: false
       provider_id: opencode-go
       model: deepseek-v4.1-flash
+      restart_server_per_call: true
+      cli_path: ../../../scripts/evals/bin/opencode
+      # Promptfoo defaults agentic runs to a read-only sandbox: tools
+      # "*" false, only glob/grep/list/read. The eval needs the full
+      # toolset: skills auto-load through the skill tool, and the cases
+      # exercise real edits. Safety stays with the isolated config's
+      # permission denies, not the tools filter.
+      tools:
+        "*": true
 extensions:
   - file://../../../scripts/evals/workspace.mjs:extensionHook
 tracing:

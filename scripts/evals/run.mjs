@@ -6,8 +6,12 @@
 // first --config and runs every config's extensions across all
 // configs, so each skill config gets its own serial eval. The
 // isolation root is shared across those runs and removed on the way
-// out.
+// out. The run env carries the values every child process needs: the
+// isolation root for the wrapper, the provider id for credential
+// seeding, the generated server password the patched provider client
+// echoes back as Basic auth, and the wrapper directory on PATH.
 
+import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -48,6 +52,13 @@ export function resolveArgs(argv) {
   return { configs: (names.length === 0 ? valid : names).map(configPath), flags };
 }
 
+export function prepareEnvironment(root) {
+  process.env.EVAL_ISOLATION_ROOT = root;
+  process.env.EVAL_PROVIDER_ID ??= "opencode-go";
+  process.env.OPENCODE_SERVER_PASSWORD ??= randomBytes(24).toString("hex");
+  process.env.PATH = [join(repoRoot, "scripts", "evals", "bin"), process.env.PATH ?? ""].join(":");
+}
+
 export function main() {
   const { configs, flags } = resolveArgs(process.argv.slice(2));
   const root = mkdtempSync(join(tmpdir(), "opencode-evals-XXXXXXXX"));
@@ -55,8 +66,7 @@ export function main() {
   process.on("SIGINT", () => process.exit(130));
   process.on("SIGTERM", () => process.exit(143));
 
-  process.env.EVAL_ISOLATION_ROOT = root;
-  process.env.PATH = [join(repoRoot, "scripts", "evals", "bin"), process.env.PATH ?? ""].join(":");
+  prepareEnvironment(root);
 
   const promptfoo = join(repoRoot, "node_modules", ".bin", "promptfoo");
   for (const config of configs) {

@@ -7,11 +7,28 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
-import { resolveArgs } from "./run.mjs";
+import { prepareEnvironment, resolveArgs } from "./run.mjs";
 
 const repoRoot = join(import.meta.dirname, "..", "..");
 const config = (name) => join("skills", name, "tests", "promptfooconfig.yaml");
 const scratch = ["zz-evals-a", "zz-evals-b"];
+const envKeys = ["EVAL_ISOLATION_ROOT", "EVAL_PROVIDER_ID", "OPENCODE_SERVER_PASSWORD", "PATH"];
+
+function withCleanEnv(fn) {
+  const saved = {};
+  for (const key of envKeys) {
+    saved[key] = process.env[key];
+    delete process.env[key];
+  }
+  try {
+    return fn();
+  } finally {
+    for (const key of envKeys) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+  }
+}
 
 function withScratchConfigs(fn) {
   for (const name of scratch) {
@@ -69,5 +86,25 @@ test("resolveArgs passes flags through, not as configs", () => {
     const { configs, flags } = resolveArgs(["zz-evals-a", "--repeat", "1"]);
     assert.deepEqual(configs, [config("zz-evals-a")]);
     assert.deepEqual(flags, ["--repeat", "1"]);
+  });
+});
+
+test("prepareEnvironment exports the run env for the child processes", () => {
+  withCleanEnv(() => {
+    prepareEnvironment("/tmp/opencode/iso-root");
+    assert.equal(process.env.EVAL_ISOLATION_ROOT, "/tmp/opencode/iso-root");
+    assert.equal(process.env.EVAL_PROVIDER_ID, "opencode-go");
+    assert.match(process.env.OPENCODE_SERVER_PASSWORD, /^[0-9a-f]{48}$/);
+    assert.ok(process.env.PATH.startsWith(join(repoRoot, "scripts", "evals", "bin") + ":"));
+  });
+});
+
+test("prepareEnvironment keeps caller-supplied provider and password", () => {
+  withCleanEnv(() => {
+    process.env.EVAL_PROVIDER_ID = "opencode-custom";
+    process.env.OPENCODE_SERVER_PASSWORD = "pw";
+    prepareEnvironment("/tmp/opencode/iso-root");
+    assert.equal(process.env.EVAL_PROVIDER_ID, "opencode-custom");
+    assert.equal(process.env.OPENCODE_SERVER_PASSWORD, "pw");
   });
 });
