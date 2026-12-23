@@ -14,10 +14,24 @@ transcript parsing, sandboxing, and eval-only Vitest wiring.
 
 ## Decisions
 
-- Every skill config uses the repository's own custom provider,
-  `scripts/evals/provider.mjs`, which speaks OpenCode 2's `/api`
-  protocol. Promptfoo's bundled `opencode:sdk` still targets the removed
-  v1 root API.
+- Every skill config uses Promptfoo's own `opencode:sdk` provider,
+  patched to OpenCode 2's `/api` protocol through
+  `patches/promptfoo@0.128.0.patch` (pnpm `patchedDependencies`). The
+  repository's custom provider is deleted; the patch is the only
+  delta against upstream and is small enough to contribute back.
+- The run env rides process env from `scripts/evals/run.mjs`, not YAML
+  `env:`. The `opencode:sdk` factory takes env from the loader context,
+  which ignores the provider entry's `env` map. `run.mjs` exports the
+  isolation root, the provider id, and a generated
+  `OPENCODE_SERVER_PASSWORD`.
+- `apiKeyRequired: false` in provider config. The credential lives in
+  the isolated OpenCode auth store; a Promptfoo-side
+  `OPENCODE_API_KEY` would shadow the gateway auth.
+- `tools: {"*": true}` in provider config. Promptfoo's agentic default
+  is a read-only sandbox — `tools: {"*": false}` plus glob, grep,
+  list, read whenever `working_dir` is set — which disables the skill
+  tool and every edit path. Safety stays with the isolated config's
+  permission denies.
 - The provider owns the OpenCode server. Never set `baseUrl`. Let the
   server pick its port and parse it from the startup banner.
 - Capture tool activity with the published
@@ -67,32 +81,43 @@ Run one skill by naming its config. Filter cases with Promptfoo's
 
 Promptfoo 0.128 ships an `opencode:sdk` provider, but it speaks the v1
 root API (`POST /session`, `POST /session/{id}/message`), which OpenCode 2
-removed. Every skill config therefore uses the repository's own custom
-provider, which drives the OpenCode 2 `/api` protocol:
+removed. SDK 1.19.6's v2 client is itself out of sync with the server:
+its `prompt` builder cannot express the wire body, and its `wait` route
+404s. `patches/promptfoo@0.128.0.patch` routes the provider through the
+v2 protocol and works around both:
 
 ```yaml
 providers:
-  - id: file://../../../scripts/evals/provider.mjs
+  - id: opencode:sdk
     config:
+      apiKeyRequired: false
       provider_id: opencode-go
       model: deepseek-v4.1-flash
+      restart_server_per_call: true
+      cli_path: ../../../scripts/evals/bin/opencode
+      tools:
+        "*": true
 ```
 
 Each `callApi` runs one isolated turn:
 
-1. Spawns the wrapper server with a random `OPENCODE_SERVER_PASSWORD`
-   and the call's `context.traceparent` as `OPENCODE_TRACEPARENT`, then
-   waits for the `server listening on <url>` banner.
+1. Promptfoo's launcher spawns the wrapper server — `cli_path`, or the
+   wrapper never shadows the host binary — with the run env and the
+   call's `context.traceparent` as `OPENCODE_TRACEPARENT`, then waits
+   for the `server listening on <url>` banner.
 2. Waits for the model to appear in `GET /api/model`; the catalog
    self-populates a few seconds after server start, and a prompt before
    then fails with `provider.no-route`.
-3. Creates a session with `POST /api/session`, passing
+3. Creates a session with `POST /api/session` through the SDK, passing
    `location.directory` from the hook's `working_dir` and the configured
-   model.
+   model. V2 wraps every response in a `data` envelope; the patch
+   unwraps it before reading ids.
 4. Sends `POST /api/session/{id}/prompt` with `{ text, delivery:
-"queue" }`.
-5. Polls `GET /api/session/active` until the session is absent, then
-   reads `GET /api/session/{id}/message`. The session is fresh, so every
+"queue" }` as a raw fetch with the server auth. The SDK's v2 builder
+   would send `{ prompt: { text } }`, which the server rejects.
+5. Polls `GET /api/session/active` until the session is absent — the
+   SDK's `wait` route 404s on 2.6.7 — then reads
+   `GET /api/session/{id}/message` through the SDK. The session is fresh, so every
    message belongs to this turn. Assistant entries yield the output
    text, token usage, cost, and the `skill` tool calls for the provider
    metadata. The read fails closed if it ever hits the API's
@@ -100,9 +125,9 @@ Each `callApi` runs one isolated turn:
 6. Deletes the session and stops the server.
 
 `evaluateOptions.maxConcurrency: 1`, `repeat: 3`, and `timeoutMs`
-preserving the six-minute session limit stay in every config. The
-provider restarts the server per call, so every test gets a fresh trace
-and no response cache applies.
+preserving the six-minute session limit stay in every config.
+`restart_server_per_call: true` restarts the server per call, so every
+test gets a fresh trace and no response cache applies.
 
 The workspace hook sets `working_dir` to a fresh test directory; the
 provider passes it as the session's `location.directory`.
@@ -137,9 +162,10 @@ absolute path and sets:
 - `logsEnabled: false`
 - `disabledMetrics: [all]`
 
-The plugin reads `OPENCODE_TRACEPARENT` at startup. The custom provider
-passes the call's `context.traceparent` through when it restarts the
-server per turn. Each test run gets a fresh trace under the Promptfoo
+The plugin reads `OPENCODE_TRACEPARENT` at startup. The patched
+provider's server env carries the call's `context.traceparent`, and
+`restart_server_per_call: true` starts a server per turn. Each test run
+gets a fresh trace under the Promptfoo
 root span. The plugin exports `opencode.tool.<name>` spans with input in
 `input.value`, output, error text, and OpenTelemetry status. OpenCode
 2.6.7 still emits the `session.tool.*` events the plugin consumes.
@@ -235,6 +261,9 @@ Promptfoo's `--filter-pattern` selects named cases.
 Add dev dependencies:
 
 - `promptfoo`
+- `patches/promptfoo@0.128.0.patch` — applied through pnpm
+  `patchedDependencies` in `pnpm-workspace.yaml`; regenerate with
+  `pnpm patch-commit` after editing
 - `@opencode-ai/sdk` — no repo source imports it; Promptfoo peers on
   it, and the isolated pnpm tree needs the direct devDep to satisfy
   that peer
@@ -301,6 +330,11 @@ Do the migration in one change. Do not keep both eval definitions.
 
 ## Risks and mitigations
 
+- **Patch drift.** The patch tracks Promptfoo 0.128's bundled provider.
+  A Promptfoo upgrade can restructure the dist file; pnpm then fails
+  the install loudly instead of shipping an unpatched provider. The
+  SDK/server spec drift the patch works around — the prompt body and
+  the missing `wait` route — is worth contributing upstream.
 - **OTel plugin drift.** The plugin targets OpenCode 2.x and depends on the
   `session.tool.*` event shape. Pin the plugin version. The pilot validates
   span names and input fields against the installed OpenCode CLI. A missing
@@ -332,6 +366,9 @@ Do the migration in one change. Do not keep both eval definitions.
   order, question failure, prose exclusions, repo setup, and stub states.
 - Each assertion fails when its expected behavior breaks.
 - Promptfoo starts its own OpenCode server with no `baseUrl`.
+- The custom provider is gone. Promptfoo's own `opencode:sdk`, patched
+  to the v2 protocol, drives every eval, and the patch applies cleanly
+  on install.
 - Evals ignore the host OpenCode config and GitHub credentials. They copy
   only the host `opencode` auth entry into an isolated data path.
 - Traces reach Promptfoo's receiver and prove tool paths, commands, and failed

@@ -12,13 +12,37 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 **Architecture:** One shared provider shape and one Promptfoo config per skill. A sh wrapper (`scripts/evals/bin/opencode`) isolates HOME, XDG paths, and credentials before the real OpenCode binary starts. A Promptfoo extension hook prepares a fresh workspace and stub per case. Shared ESM modules supply assertions over Promptfoo traces. A runner script spawns one `promptfoo eval` per skill config, serially, bailing at the first failure.
 
-**Tech Stack:** Promptfoo 0.128.x (repo-owned custom provider, `scripts/evals/provider.mjs`), `@devtheops/opencode-plugin-otel` 2.x, OpenCode 2.6.7, pnpm, Node `node:test`.
+**Tech Stack:** Promptfoo 0.128.x (bundled `opencode:sdk` provider, patched to the v2 protocol via `patches/promptfoo@0.128.0.patch`), `@devtheops/opencode-plugin-otel` 2.x, OpenCode 2.6.7, pnpm, Node `node:test`.
 
 **Spec:** `docs/superpowers/specs/2026-12-22-promptfoo-skill-evals-design.md`
 
 ## Design Amendment
 
 The spec says `pnpm evals` passes all configs to one `promptfoo eval`. Promptfoo sets its path base from the first `--config` argument only, so relative `file://` assertion and extension references in the other 14 configs resolve against the wrong directory. It also runs every config's `extensions` against every config. The runner therefore spawns one `promptfoo eval` per skill config, serially. Task 8 amends the spec's layout paragraph to match.
+
+## Design Amendment 2
+
+The spec's first cut used a repo-owned custom provider,
+`scripts/evals/provider.mjs`. The pull-request review redirected the
+architecture: patch Promptfoo's own `opencode:sdk` provider to the v2
+protocol instead, keep its launcher and restart machinery, and delete
+the custom provider. The patch lives at
+`patches/promptfoo@0.128.0.patch` on pnpm `patchedDependencies`. Two
+SDK-drift findings shaped it: SDK 1.19.6's v2 `prompt` builder cannot
+express the wire body the server accepts (`{ prompt: { text } }` vs
+`{ text }`), and its `wait` route 404s on OpenCode 2.6.7 — the patch
+raw-fetches the prompt and polls the active-session map for idle. The
+provider config carries three new knobs: `apiKeyRequired: false` (the
+credential lives in the isolated auth store, and a Promptfoo-side key
+would shadow it), `restart_server_per_call: true`, and
+`tools: {"*": true}` — Promptfoo's agentic default is a read-only
+sandbox (`tools: {"*": false}` plus glob, grep, list, read when
+`working_dir` is set) that disables the skill tool itself. `run.mjs`
+exports the run env — isolation root, provider id, generated server
+password — through `prepareEnvironment`, because the `opencode:sdk`
+factory reads env from the loader context, not the YAML entry. The
+pilot proved the rework live: 4/4 cases, span profile matching the
+custom provider (skill x8, edit x4, shell x23).
 
 ## Global Constraints
 
@@ -398,10 +422,15 @@ Port all four cases from `skills/java-creator/tests/evals.test.ts`. Full templat
 prompts:
   - "{{prompt}}"
 providers:
-  - id: file://../../../scripts/evals/provider.mjs
+  - id: opencode:sdk
     config:
+      apiKeyRequired: false
       provider_id: opencode-go
       model: deepseek-v4.1-flash
+      restart_server_per_call: true
+      cli_path: ../../../scripts/evals/bin/opencode
+      tools:
+        "*": true
 extensions:
   - file://../../../scripts/evals/workspace.mjs:extensionHook
 tracing:
