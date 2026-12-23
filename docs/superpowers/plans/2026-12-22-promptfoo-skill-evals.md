@@ -12,7 +12,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 **Architecture:** One shared provider shape and one Promptfoo config per skill. A sh wrapper (`scripts/evals/bin/opencode`) isolates HOME, XDG paths, and credentials before the real OpenCode binary starts. A Promptfoo extension hook prepares a fresh workspace and stub per case. Shared ESM modules supply assertions over Promptfoo traces. A runner script spawns one `promptfoo eval` per skill config, serially, bailing at the first failure.
 
-**Tech Stack:** Promptfoo 0.128.x (`opencode:sdk` provider), `@opencode-ai/sdk`, `@devtheops/opencode-plugin-otel` 2.x, OpenCode 2.6.7, pnpm, Node `node:test`.
+**Tech Stack:** Promptfoo 0.128.x (repo-owned custom provider, `scripts/evals/provider.mjs`), `@devtheops/opencode-plugin-otel` 2.x, OpenCode 2.6.7, pnpm, Node `node:test`.
 
 **Spec:** `docs/superpowers/specs/2026-12-22-promptfoo-skill-evals-design.md`
 
@@ -398,24 +398,10 @@ Port all four cases from `skills/java-creator/tests/evals.test.ts`. Full templat
 prompts:
   - "{{prompt}}"
 providers:
-  - id: opencode:sdk
+  - id: file://../../../scripts/evals/provider.mjs
     config:
       provider_id: opencode-go
       model: deepseek-v4.1-flash
-      restart_server_per_call: true
-      copy_working_dir: true
-      tools:
-        skill: true
-      permission:
-        read: allow
-        glob: allow
-        grep: allow
-        list: allow
-        bash: allow
-        edit: allow
-        write: allow
-        skill: allow
-        question: deny
 extensions:
   - file://../../../scripts/evals/workspace.mjs:extensionHook
 tracing:
@@ -437,24 +423,30 @@ tests:
     metadata:
       fixture: skills/java-creator/tests/fixtures/java-project
     assert:
-      - type: skill-used
-        value: java-creator
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: java-creator
   - description: applies coding-standards as a companion
     vars:
       prompt: modify the App class so the greeting is uppercase
     metadata:
       fixture: skills/java-creator/tests/fixtures/java-project
     assert:
-      - type: skill-used
-        value: coding-standards
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: coding-standards
   - description: loads and reads immutables.md when adding a builder
     vars:
       prompt: add a builder to the App class so tests can construct it
     metadata:
       fixture: skills/java-creator/tests/fixtures/java-project
     assert:
-      - type: skill-used
-        value: java-creator
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: java-creator
       - type: javascript
         value: file://../../../scripts/evals/assertions.mjs:reads
         config:
@@ -465,8 +457,10 @@ tests:
         this JPA entity test failure just says expected:<true> but was:<false>,
         make the assertion show which field
     assert:
-      - type: skill-used
-        value: java-creator
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: java-creator
       - type: javascript
         value: file://../../../scripts/evals/assertions.mjs:reads
         config:
@@ -504,12 +498,12 @@ Port all nine cases from `skills/hemingway/tests/evals.test.ts`. Porting rules:
 - `description` is the old `it()` name — `--filter-pattern` targets it.
 - `vars.prompt` is the old prompt verbatim; multi-line prompts use YAML block scalars.
 - `metadata` carries the old options: `fixture` as a repository-root-relative path, `repo`, `ghb`, `ghChecks`.
-- Default load assertion (`loadEvent` not false) becomes `- type: skill-used` with the asserted skill.
+- Default load assertion (`loadEvent` not false) becomes the `consulted` assertion with `config.skill`. The built-in `skill-used` cannot see file reads, and the weak model alternates between the skill tool and reading `SKILL.md` — `consulted` accepts either.
 - `first: true` adds the `skillFirst` assertion with `config.skill`.
-- `loadEvent: false` drops the primary `skill-used`; the read assertion stands alone.
+- `loadEvent: false` drops the primary `consulted`; the read assertion stands alone.
 - `reads` becomes the `reads` assertion; old plain-string patterns get regex metacharacters escaped (`.` becomes `\.`); old `/i` regexes become `{ pattern: …, flags: i }`.
 
-The three `loadEvent: false` cases keep only their `reads` assertion. The `first: true` case gets `skillFirst` plus `skill-used` plus `reads`.
+The three `loadEvent: false` cases keep only their `reads` assertion. The `first: true` case gets `skillFirst` plus `consulted` plus `reads`.
 
 - [ ] **Step 2: Run the live pilot**
 

@@ -7,6 +7,10 @@
 // the fixture entries layered on top. Repo cases build a git sandbox;
 // stubs live outside the workspace on PATH, under a tools directory.
 // Ports the copy and overlay logic from the retired eval-sandbox.ts.
+//
+// Promptfoo runs this for every hook name and treats a truthy return
+// as a context replacement: beforeEach may return { test }, while
+// every other hook must return undefined so the context stays whole.
 
 import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -47,9 +51,9 @@ export function extensionHook(hookName, context) {
     for (const dir of registered.splice(0)) {
       rmSync(dir, { recursive: true, force: true });
     }
-    return {};
+    return undefined;
   }
-  if (hookName !== "beforeEach") return {};
+  if (hookName !== "beforeEach") return undefined;
 
   const test = context?.test ?? {};
   const metadata = test.metadata ?? {};

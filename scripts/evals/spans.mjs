@@ -35,10 +35,20 @@ export function readPaths(spans) {
     .filter((path) => typeof path === "string");
 }
 
-export function bashCommands(spans) {
-  return toolSpans(spans, "bash")
+export function shellCommands(spans) {
+  return toolSpans(spans, "shell")
     .map((span) => spanInput(span).command)
     .filter((command) => typeof command === "string");
+}
+
+// The model reaches file content through the read tool or through shell
+// commands. Both put the bytes in context, so both count as access.
+export function accessedPaths(spans) {
+  const tokens = shellCommands(spans)
+    .join("\n")
+    .split(/[\s;&|()<>'"]+/)
+    .filter(Boolean);
+  return [...readPaths(spans), ...tokens];
 }
 
 export function questionFailure(spans) {

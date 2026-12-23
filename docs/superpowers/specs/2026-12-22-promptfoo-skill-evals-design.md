@@ -14,9 +14,12 @@ transcript parsing, sandboxing, and eval-only Vitest wiring.
 
 ## Decisions
 
-- Promptfoo runs every eval through `opencode:sdk`.
-- Promptfoo owns the OpenCode server. Never set `baseUrl`. Omit `port` or set
-  it to `0`.
+- Every skill config uses the repository's own custom provider,
+  `scripts/evals/provider.mjs`, which speaks OpenCode 2's `/api`
+  protocol. Promptfoo's bundled `opencode:sdk` still targets the removed
+  v1 root API.
+- The provider owns the OpenCode server. Never set `baseUrl`. Let the
+  server pick its port and parse it from the startup banner.
 - Capture tool activity with the published
   `@devtheops/opencode-plugin-otel` 2.x plugin and Promptfoo tracing. Do not
   build a custom OpenCode plugin.
@@ -26,9 +29,13 @@ transcript parsing, sandboxing, and eval-only Vitest wiring.
   `EVAL_MODEL` and `EVAL_ITERATIONS`.
 - Default to three runs per case with Promptfoo `repeat`. Pass `--repeat` to
   override it.
-- Read credentials from the host OpenCode auth file only. Copy only its
-  `opencode` entry into the isolated data directory. Do not read model keys
-  from the environment.
+- Read the live credential from the host OpenCode store — the credential
+  database first, the auth file as the fallback — and write it into the
+  isolated data directory under both `opencode` and the eval provider id.
+  Do not read model keys from the environment.
+- Pin the provider block from the host model catalog into the isolated
+  config. The server's own catalog fetch no longer matches the host
+  credentials.
 
 ## Architecture
 
@@ -58,26 +65,45 @@ Run one skill by naming its config. Filter cases with Promptfoo's
 
 ### Provider and runtime
 
-Use one shared provider shape in every skill config:
+Promptfoo 0.128 ships an `opencode:sdk` provider, but it speaks the v1
+root API (`POST /session`, `POST /session/{id}/message`), which OpenCode 2
+removed. Every skill config therefore uses the repository's own custom
+provider, which drives the OpenCode 2 `/api` protocol:
 
-- `opencode:sdk`
-- `provider_id: opencode-go`
-- `model: deepseek-v4.1-flash`
-- `restart_server_per_call: true`
-- `copy_working_dir: true`
-- `working_dir` set per test by the workspace hook
-- `evaluateOptions.maxConcurrency: 1`
-- `evaluateOptions.repeat: 3`
-- `evaluateOptions.timeoutMs` preserves the six-minute session limit
+```yaml
+providers:
+  - id: file://../../../scripts/evals/provider.mjs
+    config:
+      provider_id: opencode-go
+      model: deepseek-v4.1-flash
+```
 
-Enable tools needed by the existing cases: read-only file tools, `skill`,
-`bash`, `edit`, `write`, and `question`. Allow the file and shell tools. Deny
-`question` so a non-interactive question call fails fast instead of waiting.
-The workspace hook sets `working_dir` to a fresh test directory. Promptfoo
-copies it for each run.
+Each `callApi` runs one isolated turn:
 
-Disable response caching for traced calls. `restart_server_per_call` requires
-a fresh server per trace, and cached responses emit no spans.
+1. Spawns the wrapper server with a random `OPENCODE_SERVER_PASSWORD`
+   and the call's `context.traceparent` as `OPENCODE_TRACEPARENT`, then
+   waits for the `server listening on <url>` banner.
+2. Waits for the model to appear in `GET /api/model`; the catalog
+   self-populates a few seconds after server start, and a prompt before
+   then fails with `provider.no-route`.
+3. Creates a session with `POST /api/session`, passing
+   `location.directory` from the hook's `working_dir` and the configured
+   model.
+4. Sends `POST /api/session/{id}/prompt` with `{ text, delivery:
+"queue" }` and keeps the returned user message id as the turn anchor.
+5. Polls `GET /api/session/active` until the session is absent, then
+   reads `GET /api/session/{id}/message`. Assistant entries after the
+   anchor yield the output text, token usage, cost, and the `skill`
+   tool calls for the provider metadata.
+6. Deletes the session and stops the server.
+
+`evaluateOptions.maxConcurrency: 1`, `repeat: 3`, and `timeoutMs`
+preserving the six-minute session limit stay in every config. The
+provider restarts the server per call, so every test gets a fresh trace
+and no response cache applies.
+
+The workspace hook sets `working_dir` to a fresh test directory; the
+provider passes it as the session's `location.directory`.
 
 ### Tracing
 
@@ -109,12 +135,26 @@ absolute path and sets:
 - `logsEnabled: false`
 - `disabledMetrics: [all]`
 
-The plugin reads `OPENCODE_TRACEPARENT` at startup. Promptfoo passes it
-through the provider when `restart_server_per_call` restarts the server. Each
-test run gets a fresh trace under the Promptfoo root span. The plugin exports
-`opencode.tool.<name>` spans with input in `input.value`, output, error text,
-and OpenTelemetry status. OpenCode 2.6.7 still emits the `session.tool.*`
-events the plugin consumes.
+The plugin reads `OPENCODE_TRACEPARENT` at startup. The custom provider
+passes the call's `context.traceparent` through when it restarts the
+server per turn. Each test run gets a fresh trace under the Promptfoo
+root span. The plugin exports `opencode.tool.<name>` spans with input in
+`input.value`, output, error text, and OpenTelemetry status. OpenCode
+2.6.7 still emits the `session.tool.*` events the plugin consumes.
+
+### Permissions
+
+OpenCode 2 defaults to allowing every tool, so the isolated config only
+needs the denies. The launch wrapper writes them next to the OTel plugin
+block:
+
+- `question` denied, so a non-interactive question call fails fast
+  instead of waiting for a reply that never comes.
+- `.env` and `.env.*` reads denied, so the default ask rule for them
+  cannot hang a headless turn.
+
+The file, shell, and skill tools ride the default allow policy; the
+former provider-level allow list added nothing on OpenCode 2.
 
 ### Isolation
 
@@ -125,15 +165,25 @@ The launch wrapper is the only process boundary before OpenCode starts. It:
 2. Creates a temporary root for the eval process.
 3. Points `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`,
    `XDG_STATE_HOME`, `GH_CONFIG_DIR`, and OpenCode's XDG paths at that root.
-4. Copies only the `opencode` credential entry from the host
-   `auth.json` into the isolated data path. Fail clearly when it is absent.
-5. Removes `GH_TOKEN`, `GITHUB_TOKEN`, `GH_ENTERPRISE_TOKEN`, and unrelated
+4. Reads the live `opencode` credential from the host credential
+   database — OpenCode 2 stores device-flow OAuth credentials in
+   `opencode.db`, and `auth.json` may hold only a stale API key — with
+   `auth.json` as the fallback. Writes it into the isolated data path
+   under both `opencode` and the eval provider id, because config-pinned
+   providers attach credentials by matching id. Fail clearly when
+   neither store has one.
+5. Pins the provider block from the host model catalog into the
+   isolated config, so the server serves the gateway the host
+   credential authenticates against instead of refetching a catalog
+   whose provider names no longer match. Fail clearly when the catalog
+   or the block is absent.
+6. Removes `GH_TOKEN`, `GITHUB_TOKEN`, `GH_ENTERPRISE_TOKEN`, and unrelated
    model provider API keys from the child environment.
-6. Sets `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_SYSTEM=/dev/null`.
-7. Writes the minimal isolated OpenCode config that loads the OTel plugin and
-   the workspace skill path.
-8. Prepends the current case's stub directory to `PATH`.
-9. `exec`s the real `opencode` binary.
+7. Sets `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_SYSTEM=/dev/null`.
+8. Writes the minimal isolated OpenCode config that loads the OTel plugin
+   and the permission denies.
+9. Prepends the current case's stub directory to `PATH`.
+10. `exec`s the real `opencode` binary.
 
 Preserve Promptfoo-owned values such as `OPENCODE_CONFIG_CONTENT`,
 `OPENCODE_TRACEPARENT`, and the wrapper's own eval settings. Never log
@@ -197,26 +247,32 @@ Use Promptfoo built-ins where they match the old contract. Use shared
 JavaScript assertion modules for transcript-derived checks. Attach the case's
 expected values through assertion `config`.
 
-| Old assertion     | Promptfoo assertion                                                                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Skill loaded      | Built-in `skill-used` on the primary skill. Promptfoo ignores failed skill calls.                                                                                         |
-| Loaded first      | JavaScript check over `context.metadata.skillCalls` in order: first non-error entry is the expected skill.                                                                |
-| Companion loaded  | Built-in `skill-used` for each companion.                                                                                                                                 |
-| Reference read    | JavaScript check over trace spans. Parse `input.value` on `read` spans and match the path with substring or regex.                                                        |
-| Command present   | JavaScript check over trace spans. Join `bash` span commands in start order and match with regex.                                                                         |
-| Command forbidden | JavaScript check over the same command text. Fail when any pattern matches.                                                                                               |
-| Event             | JavaScript check for a failed `question` tool span with error status. This replaces the old terminal marker `✗ Asked 1 question failed`.                                  |
-| Prose includes    | JavaScript check on final assistant text after the old prose filter: drop fenced and indented code, remove inline code, drop tool-marker lines. Match substring or regex. |
-| Prose excludes    | Same filtered prose. Fail when any pattern matches.                                                                                                                       |
-| Fixture path      | Passed to the workspace hook.                                                                                                                                             |
-| Repo setup        | Passed to the workspace hook.                                                                                                                                             |
-| `gh`/`ghb` state  | Passed to the workspace hook.                                                                                                                                             |
-| Model             | Provider config.                                                                                                                                                          |
-| Repeat count      | Promptfoo repeat option.                                                                                                                                                  |
+| Old assertion     | Promptfoo assertion                                                                                                                                                                                                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skill loaded      | JavaScript `consulted` on the primary skill: a non-error `skill` tool call, or a trace read of `skills/<skill>/SKILL.md`. On OpenCode 2 the weak model alternates between the tool and reading the skill file — both put the skill content in context — and a tool-only check failed half the pilot runs. |
+| Loaded first      | JavaScript check over `context.metadata.skillCalls` in order: first non-error entry is the expected skill.                                                                                                                                                                                                |
+| Companion loaded  | JavaScript `consulted` for each companion.                                                                                                                                                                                                                                                                |
+| Reference read    | JavaScript check over trace spans: a `read` span on the path, or a shell command touching it. The weak model alternates between the read tool and `cat`, and both failed a tool-only check in the pilot.                                                                                                  |
+| Command present   | JavaScript check over trace spans. Join `shell` span commands in start order and match with regex. OpenCode 2 renamed the bash tool `shell`.                                                                                                                                                              |
+| Command forbidden | JavaScript check over the same command text. Fail when any pattern matches.                                                                                                                                                                                                                               |
+| Event             | JavaScript check for a failed `question` tool span with error status. This replaces the old terminal marker `✗ Asked 1 question failed`.                                                                                                                                                                  |
+| Prose includes    | JavaScript check on final assistant text after the old prose filter: drop fenced and indented code, remove inline code, drop tool-marker lines. Match substring or regex.                                                                                                                                 |
+| Prose excludes    | Same filtered prose. Fail when any pattern matches.                                                                                                                                                                                                                                                       |
+| Fixture path      | Passed to the workspace hook.                                                                                                                                                                                                                                                                             |
+| Repo setup        | Passed to the workspace hook.                                                                                                                                                                                                                                                                             |
+| `gh`/`ghb` state  | Passed to the workspace hook.                                                                                                                                                                                                                                                                             |
+| Model             | Provider config.                                                                                                                                                                                                                                                                                          |
+| Repeat count      | Promptfoo repeat option.                                                                                                                                                                                                                                                                                  |
 
 Each old helper maps to one or more YAML assertions. Tests with
 `loadEvent: false` omit the skill check for the routed skill and assert the
 companion or reference read instead.
+
+The `skill` tool call is the preferred consult: it names the skill in the
+provider metadata, which `skill-used` and `consulted` both read. The file-read
+fallback exists because the bundled `skill-used` cannot see reads. A fully
+blind run — no tool call and no read — fails every skill assertion, and the
+pilot measured it at one run in eight; rerun the eval when one appears.
 
 ## Migration
 
@@ -254,6 +310,11 @@ Do the migration in one change. Do not keep both eval definitions.
   before matching sequences. Assertions fail when required spans are absent.
 - **Question hangs.** Deny the `question` permission so the tool fails fast
   instead of blocking the eval.
+- **Host wandering.** The shell tool runs without a filesystem sandbox, and a
+  confused model may search outside the workspace. Assertions only credit
+  skill consults and reference paths, so host reads cannot fake a pass, but
+  they burn tokens and time. Keep prompts and fixtures concrete enough that
+  the model does not need to go looking.
 - **Stub detection.** Keep stubs outside the workspace. Use neutral workspace
   names under the system temp directory.
 - **Cost.** Evals remain on demand and never run in CI. Repeat count defaults

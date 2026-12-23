@@ -8,7 +8,7 @@
 // so trace loss can never pass silently.
 
 import { detectProse } from "./prose.mjs";
-import { bashCommands, questionFailure, readPaths, requireSpans } from "./spans.mjs";
+import { accessedPaths, questionFailure, requireSpans, shellCommands } from "./spans.mjs";
 
 function compile(pattern) {
   return typeof pattern === "string" ? new RegExp(pattern) : new RegExp(pattern.pattern, pattern.flags);
@@ -40,29 +40,53 @@ export function skillFirst(output, context) {
   return result(true, `skill ${expected} loaded first`);
 }
 
+export function consulted(output, context) {
+  const expected = context.config?.skill;
+  const calls = context.metadata?.skillCalls ?? [];
+  if (calls.some((call) => call.name === expected && call.is_error !== true)) {
+    return result(true, `skill ${expected} loaded through the skill tool`);
+  }
+  const { spans, failure } = spansOr(context);
+  if (spans === undefined) return failure;
+
+  const escaped = String(expected).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`(?:^|[\\/])skills[\\/]${escaped}[\\/]SKILL\\.md$`);
+  const paths = accessedPaths(spans);
+  if (paths.some((path) => pattern.test(path))) {
+    return result(true, `skill ${expected} read from the workspace`);
+  }
+  const callNames = calls.map((call) => call.name).join(", ") || "(none)";
+  return result(
+    false,
+    `skill ${expected} neither loaded nor read; skill calls: ${callNames}; accessed paths: ${
+      paths.join("\n") || "(none)"
+    }`,
+  );
+}
+
 export function reads(output, context) {
   const { spans, failure } = spansOr(context);
   if (spans === undefined) return failure;
 
-  const paths = readPaths(spans);
+  const paths = accessedPaths(spans);
   for (const pattern of context.config?.paths ?? []) {
     const regex = compile(pattern);
     if (!paths.some((path) => regex.test(path))) {
-      return result(false, `no read path matches ${regex}; read paths: ${paths.join("\n")}`);
+      return result(false, `no accessed path matches ${regex}; accessed paths: ${paths.join("\n")}`);
     }
   }
-  return result(true, "every pattern matched a read path");
+  return result(true, "every pattern matched an accessed path");
 }
 
 export function commands(output, context) {
   const { spans, failure } = spansOr(context);
   if (spans === undefined) return failure;
 
-  const joined = bashCommands(spans).join("\n");
+  const joined = shellCommands(spans).join("\n");
   for (const pattern of context.config?.required ?? []) {
     const regex = compile(pattern);
     if (!regex.test(joined)) {
-      return result(false, `no bash command matches ${regex}; commands: ${joined || "(none)"}`);
+      return result(false, `no shell command matches ${regex}; commands: ${joined || "(none)"}`);
     }
   }
   for (const pattern of context.config?.forbidden ?? []) {

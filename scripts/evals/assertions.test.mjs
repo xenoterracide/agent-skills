@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { commands, prose, questionFailed, reads, skillFirst } from "./assertions.mjs";
+import { commands, consulted, prose, questionFailed, reads, skillFirst } from "./assertions.mjs";
 
 const readSpan = (path, startTime = 1) => ({
   name: "opencode.tool.read",
@@ -14,7 +14,7 @@ const readSpan = (path, startTime = 1) => ({
 });
 
 const bashSpan = (command, startTime = 1) => ({
-  name: "opencode.tool.bash",
+  name: "opencode.tool.shell",
   startTime,
   attributes: { "input.value": JSON.stringify({ command }) },
 });
@@ -61,6 +61,56 @@ test("skillFirst fails on empty or all-error skill calls", () => {
   assert.equal(errored.pass, false);
 });
 
+test("consulted passes on a skill tool call", () => {
+  const context = {
+    config: { skill: "java-creator" },
+    metadata: { skillCalls: [{ name: "coding-standards" }, { name: "java-creator" }] },
+  };
+  const result = consulted("", context);
+  assert.equal(result.pass, true);
+  assert.match(result.reason, /skill tool/);
+});
+
+test("consulted passes on a workspace read of the skill file", () => {
+  const context = {
+    config: { skill: "java-creator" },
+    metadata: { skillCalls: [] },
+    trace: { spans: [readSpan("/w/skills/java-creator/SKILL.md")] },
+  };
+  const result = consulted("", context);
+  assert.equal(result.pass, true);
+  assert.match(result.reason, /read from the workspace/);
+});
+
+test("consulted passes on a shell cat of the skill file", () => {
+  const context = {
+    config: { skill: "java-creator" },
+    metadata: { skillCalls: [] },
+    trace: { spans: [bashSpan("ls -R skills/java-creator; cat skills/java-creator/SKILL.md")] },
+  };
+  const result = consulted("", context);
+  assert.equal(result.pass, true);
+  assert.match(result.reason, /read from the workspace/);
+});
+
+test("consulted ignores error calls and other skills' files", () => {
+  const context = {
+    config: { skill: "java-creator" },
+    metadata: { skillCalls: [{ name: "java-creator", is_error: true }] },
+    trace: { spans: [readSpan("/w/skills/hemingway/SKILL.md")] },
+  };
+  const result = consulted("", context);
+  assert.equal(result.pass, false);
+  assert.match(result.reason, /java-creator/);
+  assert.match(result.reason, /hemingway/);
+});
+
+test("consulted fails closed without trace data", () => {
+  const result = consulted("", { config: { skill: "java-creator" } });
+  assert.equal(result.pass, false);
+  assert.match(result.reason, /no trace data/);
+});
+
 test("reads passes when every pattern matches a read path", () => {
   const context = {
     config: { paths: ["SKILL\\.md$", "references/prose\\.md"] },
@@ -79,6 +129,15 @@ test("reads fails naming the pattern and the observed paths", () => {
   assert.equal(result.pass, false);
   assert.match(result.reason, /prose\\.md/);
   assert.match(result.reason, /SKILL\.md/);
+});
+
+test("reads passes when the reference was catted through the shell", () => {
+  const context = {
+    config: { paths: ["immutables\\.md$"] },
+    trace: { spans: [bashSpan("cat skills/java-creator/references/immutables.md")] },
+  };
+  const result = reads("", context);
+  assert.equal(result.pass, true);
 });
 
 test("span assertions fail closed without trace data", () => {

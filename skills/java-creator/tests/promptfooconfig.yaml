@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2026 Caleb Cushing
+#
+# SPDX-License-Identifier: CC0-1.0
+
+prompts:
+  - "{{prompt}}"
+providers:
+  - id: file://../../../scripts/evals/provider.mjs
+    config:
+      provider_id: opencode-go
+      model: deepseek-v4.1-flash
+extensions:
+  - file://../../../scripts/evals/workspace.mjs:extensionHook
+tracing:
+  enabled: true
+  failOnReceiverStartFailure: true
+  otlp:
+    http:
+      host: 127.0.0.1
+      port: 4318
+      acceptFormats: [json]
+evaluateOptions:
+  maxConcurrency: 1
+  repeat: 3
+  timeoutMs: 360000
+tests:
+  - description: triggers on a natural request
+    vars:
+      prompt: modify the App class so the greeting is uppercase
+    metadata:
+      fixture: skills/java-creator/tests/fixtures/java-project
+    assert:
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: java-creator
+  - description: applies coding-standards as a companion
+    vars:
+      prompt: modify the App class so the greeting is uppercase
+    metadata:
+      fixture: skills/java-creator/tests/fixtures/java-project
+    assert:
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: coding-standards
+  - description: loads and reads immutables.md when adding a builder
+    vars:
+      prompt: add a builder to the App class so tests can construct it
+    metadata:
+      fixture: skills/java-creator/tests/fixtures/java-project
+    assert:
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: java-creator
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:reads
+        config:
+          paths: [immutables\.md$]
+  - description: loads and reads hibernate.md when a JPA assertion lacks the field name
+    vars:
+      prompt: >-
+        this JPA entity test failure just says expected:<true> but was:<false>,
+        make the assertion show which field
+    assert:
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:consulted
+        config:
+          skill: java-creator
+      - type: javascript
+        value: file://../../../scripts/evals/assertions.mjs:reads
+        config:
+          paths: [hibernate\.md$]

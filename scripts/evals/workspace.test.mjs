@@ -54,6 +54,11 @@ test("repo metadata builds a git repo and repo stubs", () => {
   assert.ok(existsSync(join(tools, "bin", "ghb")));
 });
 
+test("hooks that must not change context return undefined", () => {
+  assert.equal(extensionHook("beforeAll", { suite: {} }), undefined);
+  assert.equal(extensionHook("afterEach", { test: {}, result: {} }), undefined);
+});
+
 test("afterAll removes every registered directory", () => {
   const first = extensionHook("beforeEach", { test: { metadata: {} } });
   const second = extensionHook("beforeEach", { test: { metadata: {} } });

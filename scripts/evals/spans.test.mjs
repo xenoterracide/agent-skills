@@ -5,7 +5,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { bashCommands, questionFailure, readPaths, requireSpans, spanInput, toolSpans } from "./spans.mjs";
+import {
+  accessedPaths,
+  questionFailure,
+  readPaths,
+  requireSpans,
+  shellCommands,
+  spanInput,
+  toolSpans,
+} from "./spans.mjs";
 
 const span = (name, startTime, attributes = {}, extra = {}) => ({
   name,
@@ -16,8 +24,8 @@ const span = (name, startTime, attributes = {}, extra = {}) => ({
 
 const read = (path, startTime) => span("opencode.tool.read", startTime, { "input.value": JSON.stringify({ path }) });
 
-const bash = (command, startTime) =>
-  span("opencode.tool.bash", startTime, { "input.value": JSON.stringify({ command }) });
+const shell = (command, startTime) =>
+  span("opencode.tool.shell", startTime, { "input.value": JSON.stringify({ command }) });
 
 test("requireSpans throws without trace data", () => {
   assert.throws(() => requireSpans(undefined), /no trace data/);
@@ -26,7 +34,7 @@ test("requireSpans throws without trace data", () => {
 });
 
 test("toolSpans filters by name and sorts by start time", () => {
-  const spans = [span("opencode.tool.read", 3), span("opencode.tool.bash", 1), span("opencode.tool.read", 2)];
+  const spans = [span("opencode.tool.read", 3), span("opencode.tool.shell", 1), span("opencode.tool.read", 2)];
   const reads = toolSpans(spans, "read");
   assert.deepEqual(
     reads.map((s) => s.startTime),
@@ -41,13 +49,18 @@ test("spanInput parses input.value JSON and falls back to empty", () => {
 });
 
 test("readPaths lists read paths in start order", () => {
-  const spans = [read("/b", 2), read("/a", 1), bash("ls", 3)];
+  const spans = [read("/b", 2), read("/a", 1), shell("ls", 3)];
   assert.deepEqual(readPaths(spans), ["/a", "/b"]);
 });
 
-test("bashCommands lists commands in start order", () => {
-  const spans = [bash("second", 2), bash("first", 1), read("/a", 3)];
-  assert.deepEqual(bashCommands(spans), ["first", "second"]);
+test("shellCommands lists commands in start order", () => {
+  const spans = [shell("second", 2), shell("first", 1), read("/a", 3)];
+  assert.deepEqual(shellCommands(spans), ["first", "second"]);
+});
+
+test("accessedPaths combines read paths with shell command tokens", () => {
+  const spans = [read("/w/SKILL.md", 1), shell("cat references/immutables.md && ls -la", 2)];
+  assert.deepEqual(accessedPaths(spans), ["/w/SKILL.md", "cat", "references/immutables.md", "ls", "-la"]);
 });
 
 test("questionFailure reports a failed question span", () => {
