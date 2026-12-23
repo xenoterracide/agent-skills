@@ -34,7 +34,8 @@ SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial
 - **NEVER force push.** Force pushes (`--force` and `--force-with-lease`) are **blocked by repository rules** and will always fail. If a push is rejected, do not attempt force push — create a new commit instead.
 - Keep the branch synchronized with the base branch.
   - Routine sync is `ghb pr sync` — it merges the default branch, pushes,
-    and prints one line. Without ghb, follow `references/manual-sync.md`.
+    and prints one line. `ghb pr sync` takes no PR selector; it syncs the
+    current branch. Without ghb, follow `references/manual-sync.md`.
   - Delete and regenerate lockfiles instead of merging them.
 - Reference PRs with full links — `[repo#NNN](url)` — never a bare `#NNN`.
   The family repositories share a number space; a bare number is ambiguous
@@ -49,7 +50,8 @@ SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial
 
 ## Settling Checks
 
-Settle checks with `ghb pr verify <PR>`. Run it directly. It fails fast on a
+Settle checks with `ghb pr verify <PR>`. Run it directly. `ghb pr verify <PR>`
+takes no `--repo` flag; run it from the target repository. It fails fast on a
 stale or unpushed branch. It waits out mergeability and every pending check.
 It requires `mergeStateStatus: CLEAN`. It prints one line. See
 `running-commands` before backgrounding a long poll.

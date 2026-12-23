@@ -28,7 +28,9 @@ Read the reference that matches the task before starting:
 ## Prerequisites
 
 `gh` and `ghb` are required tools, installed and on `PATH`. `ghb pr sync`
-keeps a branch current; `ghb pr verify <PR>` settles checks. Without ghb, read
+keeps a branch current; `ghb pr verify <PR>` settles checks. `ghb pr sync`
+takes no PR selector; it syncs the current branch. `ghb pr verify <PR>` takes
+no `--repo` flag. Run both from the target repository. Without ghb, read
 `references/manual-sync.md` for the guarded manual sequence.
 
 ## Required Companion Skills
