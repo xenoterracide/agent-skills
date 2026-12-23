@@ -5,3 +5,5 @@
 allowBuilds:
   esbuild: true
   protobufjs: true
+patchedDependencies:
+  promptfoo@0.128.0: patches/promptfoo@0.128.0.patch
