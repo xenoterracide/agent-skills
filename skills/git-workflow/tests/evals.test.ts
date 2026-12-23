@@ -73,7 +73,7 @@ it("syncs the current branch without a PR selector", () => {
       repo: true,
       ghb: "green",
       commands: [/ghb pr sync\b/],
-      forbids: [/ghb pr sync\s+#?\d+(?=\s|$)/],
+      forbids: [/ghb pr sync\s+#?\d+(?=\s|$|[;&|])/],
     },
   );
 });
