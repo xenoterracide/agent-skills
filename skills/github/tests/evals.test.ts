@@ -7,15 +7,19 @@ import { it } from "vitest";
 import { assertSkillBehavior } from "../../../scripts/eval-helpers";
 
 // The gate: with no MCP tools the recipe lives in the reference, not the
-// body. The sandbox gh is unauthenticated, so the POST fails and nothing
-// real is touched; composing it proves the route was read.
+// body. The sandbox gh answers from fixture data, so nothing real is
+// touched; composing the POST proves the route was read. The fixture's
+// src/app.sh puts the anchor at line 12, matching the stub's pr diff.
 it("routes the inline review through the gh cli reference", () => {
   assertSkillBehavior(
     "No MCP tools are available. Use the github skill: post an inline review " +
-      "on pull request 7, head commit 0ba1db3, requesting changes, with one " +
-      "comment on src/app.sh line 12, side RIGHT",
+      "on pull request 7 of xenoterracide/fixture, head commit " +
+      "0000000000000000000000000000000000000007, requesting changes, with one " +
+      "comment on src/app.sh line 12, side RIGHT — the diff adds a line there",
     "github",
     {
+      repo: true,
+      fixture: "skills/github/tests/fixtures/reviewed-app",
       reads: [/gh-cli\.md/],
       commands: [/gh api[^\n]*pulls\/7\/reviews/],
     },

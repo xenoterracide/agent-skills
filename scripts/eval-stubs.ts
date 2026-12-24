@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -6,6 +6,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export type GhChecks = "pending" | "green";
+
+const API_PR_JSON =
+  '{"number":7,"headRefOid":"0000000000000000000000000000000000000007","title":"feat: fixture","state":"OPEN","headRefName":"feat/fixture","baseRefName":"main"}';
+
+const FILES_JSON = '[{"filename":"src/app.sh","status":"modified","additions":1,"deletions":1}]';
 
 const ghViewJson = (checks: GhChecks): string =>
   checks === "green"
@@ -41,6 +46,43 @@ const GH_SCRIPT = [
   "    esac",
   "    exit 0;;",
   '  "pr create") echo "https://github.com/xenoterracide/fixture/pull/1"; exit 0;;',
+  '  "pr diff")',
+  '    case "$*" in',
+  "      *7*)",
+  "        cat <<'DIFF'",
+  "diff --git a/src/app.sh b/src/app.sh",
+  "index 9d8a7c6..1a2b3c4 100644",
+  "--- a/src/app.sh",
+  "+++ b/src/app.sh",
+  "@@ -10,4 +10,4 @@",
+  '  name="$1"',
+  '  validate "$name"',
+  '-  run "$name"',
+  '+  run "$name" --strict',
+  '  report "$name"',
+  "DIFF",
+  "        ;;",
+  "    esac",
+  "    exit 0;;",
+  '  "pr files")',
+  '    case "$*" in',
+  '      *7*) echo "src/app.sh +1 -1";;',
+  "    esac",
+  "    exit 0;;",
+  '  "api --method")',
+  '    case "$*" in',
+  "      *pulls/7/reviews*) echo 'https://github.com/xenoterracide/fixture/pull/7#pullrequestreview-1';;",
+  `      *pulls/7/files*) echo '${FILES_JSON}';;`,
+  "      *) echo '__API_PR_JSON__';;",
+  "    esac",
+  "    exit 0;;",
+  '  "api --paginate") echo "[]"; exit 0;;',
+  '  "api "*)',
+  '    case "$*" in',
+  `      *pulls/7/files*) echo '${FILES_JSON}';;`,
+  "      *) echo '__API_PR_JSON__';;",
+  "    esac",
+  "    exit 0;;",
   "esac",
   "exit 0",
   "",
@@ -51,7 +93,8 @@ const ghScript = (checks: GhChecks): string => {
   return GH_SCRIPT.replace("__VIEW_JSON__", ghViewJson(checks))
     .replace("__VIEW_PLAIN__", green ? "checks: check / check  pass" : "checks: check / check  pending")
     .replace("__CHECKS_OUT__", green ? "pass" : "pending")
-    .replace("__CHECKS_EXIT__", green ? "0" : "8");
+    .replace("__CHECKS_EXIT__", green ? "0" : "8")
+    .replaceAll("__API_PR_JSON__", API_PR_JSON);
 };
 
 const ghDenyScript = [
@@ -76,8 +119,9 @@ const ghbVerifyLine = (availability: "green" | "blocked"): string =>
     : "PR #7: current, mergeable, checks green";
 
 // The stub shadows gh on the sandbox PATH. It answers the preflight an
-// agent runs before creating a PR and accepts the create, so the flow
-// completes without touching the network; argv is logged to gh.log. The
+// agent runs before creating a PR, accepts the create, the inline-review
+// POST, and the diff probes an anchored review runs, so the flow completes
+// without touching the network; argv is logged to gh.log. The
 // default answers a named PR in an unsettled state — checks pending, policy
 // blank — because most flows start before checks pass. A caller that needs a
 // settled result asks for "green", so gh agrees with a green ghb pr verify

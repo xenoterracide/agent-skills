@@ -10,7 +10,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 **Goal:** Move github's gh CLI fallback into `references/gh-cli.md` and make the MCP route the spelled-out primary.
 
-**Architecture:** One new reference carries every gh invocation; SKILL.md keeps the routing, the review anchoring semantics, and the MCP route. Two eval cases gate retrieval on both routes.
+**Architecture:** One new reference carries every gh invocation; SKILL.md keeps the routing, the review anchoring semantics, and the MCP route. One eval case gates the CLI route's retrieval through a functioning gh stub.
 
 **Tech Stack:** Markdown skills, vitest eval harness (`assertSkillBehavior`).
 
@@ -26,7 +26,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 ## Review Focus
 
-- MCP-less session never opens the reference — pinned by the `reads` assertion in Task 2's first case.
+- An MCP-less session must open `references/gh-cli.md` before any gh command — pinned by the `reads` assertion in Task 2's case.
 - MCP route left vague — gated by Task 3's skill-reviewer; the eval control showed the model already knows the tool names.
 - Anchoring semantics lost in the move — Task 3's reviewer reads SKILL.md for `side`, `line`, `start_line`, 422 handling, and "Not on the diff".
 - gh recipe drift — Task 3's reviewer reads the reference; commands are copied verbatim from the current SKILL.md.
@@ -126,3 +126,21 @@ it("routes the inline review through the gh cli reference", () => {
 - [x] Bump `.kimi-plugin/plugin.json` and `package.json` to 26.12.12.
 - [x] Run `pnpm skills:catalog` to regenerate `skills/index.json`.
 - [x] Commit, push, settle checks with `ghb pr verify`, mark the PR ready with `gh pr ready`, settle the full set, notify the human with the PR link. — One commit with Task 3; pre-push `skills:check` requires the catalog to list the new reference.
+
+### Task 5: Review round
+
+**Files:**
+
+- Modify: `skills/github/SKILL.md`, `skills/github/tests/evals.test.ts`, `scripts/eval-sandbox.ts`, `scripts/eval-helpers.ts`, `scripts/eval-stubs.ts`, `scripts/eval-stubs.test.ts`, `scripts/eval-helpers.test.ts`
+
+**Interfaces:**
+
+- Consumes: the PR 401 review — four Important, two Minor.
+- Produces: the corrected skill and a sandbox that supports the CLI route.
+
+- [x] Finding 1: `body` rides on `submit_pending`, not `create` — the server drops it on a pending create (github/github-mcp-server#3948).
+- [x] Finding 2: the shared multi-line rule names the MCP fields, `startLine` and `startSide`; snake_case stays in the CLI reference.
+- [x] Finding 3: the 422 recovery is scoped by route — the CLI POST is all-or-nothing; a failed MCP call leaves earlier comments pending.
+- [x] Finding 4: the gh stub answers the review POST, the comment list, and the diff probes, all TDD'd from RED; the case runs with `repo: true` plus a fixture src/app.sh, and the prompt grants the repo, the head SHA, and the diff fact. A repo-less `gh: "stub"` run failed once — git had no remote while gh claimed one, and the run read the stub script — so the option was cut.
+- [x] Findings 5 and 6: both doc claims corrected — the eval section says one case, and the reads invariant says an MCP-less session must open the reference.
+- [x] Rerun the eval at full iterations — 3/3 pass. Commit, push, settle checks, reply to every thread.

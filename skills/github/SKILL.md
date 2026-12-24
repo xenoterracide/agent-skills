@@ -26,19 +26,19 @@ mechanics (which are platform-agnostic), use the `git-workflow` skill instead.
 ## Create a PR Review with Inline Comments
 
 One review carries every anchored finding. The anchoring rules bind both
-routes; MCP comments take the same `path`, `line`, and `side`, with
-multi-line fields `startLine` and `startSide`.
+routes; MCP comments take the same `path`, `line`, and `side`.
 
 With MCP tools:
 
-1. `pull_request_review_write`, method `create`: a pending review. Omit
-   `event` — providing it submits the review at once. `commitID` is the head
-   SHA; `pull_request_read` returns it. `body` carries findings not on the
-   diff, under "Not on the diff".
+1. `pull_request_review_write`, method `create`: a pending review. Pass
+   `commitID`, the head SHA; `pull_request_read` returns it. Omit `event` —
+   providing it submits the review at once. Omit `body` — a pending create
+   drops it.
 2. `add_comment_to_pending_review`: one call per finding — `subjectType:
 "LINE"`, `path`, `line`, `side`, `body`.
-3. `pull_request_review_write`, method `submit_pending`, with `event`:
-   `REQUEST_CHANGES` or `COMMENT`. Never approve.
+3. `pull_request_review_write`, method `submit_pending`, with `event` and
+   `body`. `event` is `REQUEST_CHANGES` or `COMMENT`; never approve. `body`
+   carries findings not on the diff, under "Not on the diff".
 
 Without MCP tools, `references/gh-cli.md` holds the commands: the head-SHA
 read, the review POST, the bot-dedup query.
@@ -47,10 +47,12 @@ read, the review POST, the bot-dedup query.
   deletion.
 - `line` counts the file `side` picks. `RIGHT` counts the file at the reviewed
   commit; `LEFT` counts the base file.
-- A multi-line range starts at `start_line`. `start_side` is required with it
-  and matches the side. Omitting it returns 422.
-- A line outside the diff returns 422 and posts nothing. Remove that comment,
-  move its text to `body` under `Not on the diff`, and repost.
+- A multi-line range starts at `start_line` — `startLine` in MCP — and needs
+  `start_side` (`startSide` in MCP), matching the side. Omitting it returns 422.
+- A line outside the diff returns 422. CLI: the whole POST fails — remove the
+  comment, move its text to `body` under `Not on the diff`, repost. MCP: the
+  failed call adds nothing — move only its text to the submission `body`,
+  then submit; earlier comments stay pending.
 - Skip a finding the bot already posted at the same path and line. List prior
   comments with `pull_request_read`, method `get_review_comments`.
 
