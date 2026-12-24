@@ -18,8 +18,8 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 ## Global Constraints
 
-- Change only `skills/completion-retrospective/SKILL.md` step 4 and
-  `scripts/skill-retrospective-content.test.ts`.
+- Change `skills/completion-retrospective/SKILL.md` step 4 and its tests. Do not
+  change `jira-workflow` or other skills.
 - Use JQL
   `project = <tracker.project> AND statusCategory != Done ORDER BY key ASC`.
 - Name no tracker status in the JQL.
@@ -50,7 +50,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 - Consumes: nothing.
 - Produces: a passing `queries open issues with one JQL statement` test.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `scripts/skill-retrospective-content.test.ts`:
 
@@ -70,12 +70,12 @@ it("queries open issues with one JQL statement", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `pnpm exec vitest run scripts/skill-retrospective-content.test.ts -t "queries open issues"`
 Expected: FAIL — step 4 lacks the JQL statement.
 
-- [ ] **Step 3: Add the JQL statement to step 4**
+- [x] **Step 3: Add the JQL statement to step 4**
 
 Replace lines 42-45 of `skills/completion-retrospective/SKILL.md` with:
 
@@ -87,17 +87,17 @@ Replace lines 42-45 of `skills/completion-retrospective/SKILL.md` with:
    whatever the wording or count.
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `pnpm exec vitest run scripts/skill-retrospective-content.test.ts -t "queries open issues"`
 Expected: PASS.
 
-- [ ] **Step 5: Run the check gate**
+- [x] **Step 5: Run the check gate**
 
 Run: `pnpm check`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add skills/completion-retrospective/SKILL.md scripts/skill-retrospective-content.test.ts
@@ -121,17 +121,17 @@ Run only after the human approves the version bump.
 - Consumes: the skill edit from Task 1.
 - Produces: catalog version `26.12.12`.
 
-- [ ] **Step 1: Bump the version**
+- [x] **Step 1: Bump the version**
 
 Set `26.12.11` to `26.12.12` in `.kimi-plugin/plugin.json` and
 `package.json`.
 
-- [ ] **Step 2: Regenerate and check the catalog**
+- [x] **Step 2: Regenerate and check the catalog**
 
 Run: `pnpm skills:catalog && pnpm skills:check`
 Expected: PASS with version `26.12.12`.
 
-- [ ] **Step 3: Run the check gate**
+- [x] **Step 3: Run the check gate**
 
 Run: `pnpm check`
 Expected: PASS.
@@ -173,3 +173,28 @@ git commit -m "chore: bump version to 26.12.12"
 - [x] Run the behavior eval RED against the old skill text (fails on two
       unfiltered project JQL calls), then GREEN at full iterations (3 runs pass).
 - [x] Commit, push, settle checks, reply to both review threads.
+
+---
+
+### Task 4: Apply the second PR review round
+
+**Files:**
+
+- Modify: `skills/completion-retrospective/SKILL.md`
+- Modify: `scripts/skill-retrospective-content.test.ts`
+- Modify: `.kimi-plugin/plugin.json`, `package.json`, `skills/index.json`
+- Modify: `docs/superpowers/specs/2026-12-24-completion-retrospective-open-issues-design.md`
+
+**Interfaces:**
+
+- Consumes: PR #402 review — step 4 conflicts with the generic `jira-workflow`
+  project read; merging develop `#401` dropped the catalog version diff.
+- Produces: step 4 that replaces the generic read, and catalog version
+  `26.12.13`.
+
+- [x] State that step 4 replaces the `jira-workflow` project read and forbids
+      running the generic project query. Pin the statement in the content test.
+- [x] Bump the version from `26.12.12` to `26.12.13` and regenerate the catalog.
+- [x] Run the behavior eval at full iterations (6 runs pass across two full
+      runs).
+- [x] Commit, push, settle checks, reply to the review thread.

@@ -41,6 +41,8 @@ ticket just moved to done.
    named target become observations.
 4. Read open issues in `tracker.project` with one JQL statement:
    `project = <tracker.project> AND statusCategory != Done ORDER BY key ASC`.
+   This statement replaces the `jira-workflow` project read. Do not run the
+   generic `project = <tracker.project> ORDER BY key ASC` query.
    Treat issues whose status category is not Done as open. Treat a finding as a
    duplicate when an open issue names the same target and the same change,
    whatever the wording or count.
