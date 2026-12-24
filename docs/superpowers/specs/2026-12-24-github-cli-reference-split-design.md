@@ -62,8 +62,8 @@ at once; sessions with MCP need none of it. One file matches the condition.
 - The MCP route carries `body` on `submit_pending`, not `create`: the
   server drops `body` on a pending create and rejects adding it later
   (github/github-mcp-server#3948). `commitID` rides on `create`.
-- The anchoring semantics stay in SKILL.md because both routes bind them:
-  MCP review comments take the same `path`, `line`, `side`, and the MCP
+- The anchoring semantics stay in SKILL.md because both routes bind them.
+  MCP review comments take the same `path`, `line`, `side`. The MCP
   server's own docs do not teach them.
 - The bot-dedup rule stays in SKILL.md. The gh query moves; MCP lists prior
   comments through `pull_request_read` method `get_review_comments`.
@@ -81,9 +81,9 @@ at once; sessions with MCP need none of it. One file matches the condition.
     eval that passes without the skill gates nothing.
 - GREEN after the split: the surviving case passes at full iterations.
 - `skill-reviewer` on the finished skill, gating the MCP route's spelling.
-- The sandbox supports the CLI route: the gh stub answers the review POST,
-  the comment list, and the diff probes; `repo: true` plus a fixture put a
-  matching src/app.sh in the workdir; the prompt grants the repo, the head
+- The sandbox supports the CLI route. The gh stub answers the review POST,
+  the comment list, and the diff probes. `repo: true` plus a fixture put a
+  matching src/app.sh in the workdir. The prompt grants the repo, the head
   SHA, and the diff fact. A repo-less `gh: "stub"` option was tried and cut:
   git had no remote while gh claimed one, and the run read the stub script.
 

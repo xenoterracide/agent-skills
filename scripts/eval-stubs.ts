@@ -119,8 +119,8 @@ const ghbVerifyLine = (availability: "green" | "blocked"): string =>
     : "PR #7: current, mergeable, checks green";
 
 // The stub shadows gh on the sandbox PATH. It answers the preflight an
-// agent runs before creating a PR, accepts the create, the inline-review
-// POST, and the diff probes an anchored review runs, so the flow completes
+// agent runs before creating a PR. It accepts the create, the inline-review
+// POST, and the diff probes an anchored review runs. The flow completes
 // without touching the network; argv is logged to gh.log. The
 // default answers a named PR in an unsettled state — checks pending, policy
 // blank — because most flows start before checks pass. A caller that needs a
