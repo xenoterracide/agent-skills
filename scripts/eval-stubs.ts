@@ -2,10 +2,17 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export type GhChecks = "pending" | "green";
+
+export interface JiraCall {
+  name: string;
+  arguments: Record<string, unknown>;
+}
+
+const jiraLog = (tools: string): string => join(tools, "jira-mcp.log");
 
 const API_PR_JSON =
   '{"number":7,"headRefOid":"0000000000000000000000000000000000000007","title":"feat: fixture","state":"OPEN","headRefName":"feat/fixture","baseRefName":"main"}';
@@ -152,4 +159,44 @@ export function writeGhbStub(dir: string, availability: "missing" | "green" | "b
   mkdirSync(bin, { recursive: true });
   const script = availability === "missing" ? ghbMissingScript : ghbVerifyScript(ghbVerifyLine(availability));
   writeFileSync(join(bin, "ghb"), script, { mode: 0o755 });
+}
+
+// The fake Atlassian MCP server answers Jira tools from a fixed scenario and
+// logs each call to jira-mcp.log. It registers in the sandbox's global
+// OpenCode config as "atlassian", so runs use the real server's tool names.
+const jiraMcpConfig = (script: string, logPath: string): string =>
+  `${JSON.stringify(
+    {
+      $schema: "https://opencode.ai/config.json",
+      mcp: {
+        servers: {
+          atlassian: {
+            type: "local",
+            command: ["node", script],
+            environment: { JIRA_MCP_LOG: logPath },
+            protocol: "legacy",
+          },
+        },
+      },
+    },
+    null,
+    2,
+  )}\n`;
+
+export function writeJiraMcpStub(tools: string, config: string): void {
+  mkdirSync(tools, { recursive: true });
+  const script = join(tools, "jira-mcp.mjs");
+  copyFileSync(join(import.meta.dirname, "eval-jira-mcp.mjs"), script);
+  const opencodeDir = join(config, "opencode");
+  mkdirSync(opencodeDir, { recursive: true });
+  writeFileSync(join(opencodeDir, "opencode.json"), jiraMcpConfig(script, jiraLog(tools)));
+}
+
+export function readJiraCalls(tools: string): JiraCall[] {
+  const path = jiraLog(tools);
+  if (!existsSync(path)) return [];
+  return readFileSync(path, "utf8")
+    .split("\n")
+    .filter((line) => line.trim().length > 0)
+    .map((line) => JSON.parse(line) as JiraCall);
 }

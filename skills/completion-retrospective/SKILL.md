@@ -39,10 +39,13 @@ ticket just moved to done.
 3. Write one finding per waste. Each finding names the skill, command, or file
    to change and the expected saving in tokens or steps. Findings without a
    named target become observations.
-4. Read open issues in `tracker.project`. Treat statuses other than
-   `tracker.statuses.done` and `tracker.statuses.dropped` as open. Treat a
-   finding as a duplicate when an open issue names the same target and the
-   same change, whatever the wording or count.
+4. Read open issues in `tracker.project` with one JQL statement:
+   `project = <tracker.project> AND statusCategory != Done ORDER BY key ASC`.
+   This statement replaces the `jira-workflow` project read. Do not run the
+   generic `project = <tracker.project> ORDER BY key ASC` query.
+   Treat issues whose status category is not Done as open. Treat a finding as a
+   duplicate when an open issue names the same target and the same change,
+   whatever the wording or count.
 
    Use the duplicate issue as the repeat target.
 

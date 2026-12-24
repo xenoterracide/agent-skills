@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -86,4 +86,20 @@ it("pins completion-retrospective discovery", () => {
   expect(text).toMatch(/description:[\s\S]*?Use when[\s\S]*?wasted tokens/);
   expect(text).toContain("- **`jira-workflow`**");
   expect(text).toContain("- **`hemingway`**");
+});
+
+it("queries open issues with one JQL statement", () => {
+  const text = readFileSync("skills/completion-retrospective/SKILL.md", "utf8");
+  const start = text.indexOf("\n4. ");
+  const end = text.indexOf("\n5. ");
+
+  expect(start).toBeGreaterThanOrEqual(0);
+  expect(end).toBeGreaterThan(start);
+  const stepFour = text.slice(start, end).replace(/\s+/g, " ");
+  expect(stepFour).toContain("with one JQL statement");
+  expect(stepFour).toContain("project = <tracker.project> AND statusCategory != Done ORDER BY key ASC");
+  expect(stepFour).toContain("This statement replaces the `jira-workflow` project read");
+  expect(stepFour).toContain("Do not run the generic `project = <tracker.project> ORDER BY key ASC` query");
+  expect(stepFour).toContain("Treat issues whose status category is not Done as open");
+  expect(stepFour).not.toContain("tracker.statuses.dropped");
 });
