@@ -50,7 +50,7 @@ at once; sessions with MCP need none of it. One file matches the condition.
 ## Decisions
 
 - New file: `skills/github/references/gh-cli.md`, title "gh CLI", SPDX
-  PolyForm block at the end.
+  PolyForm block at the top, matching the sibling references.
 - It takes: `GH_PAGER=cat`, the head-SHA read, the review POST heredoc, the
   bot-dedup query, both GraphQL queries.
 - SKILL.md keeps: Tool Priority with the pointer "No MCP tools? Read
@@ -69,14 +69,15 @@ at once; sessions with MCP need none of it. One file matches the condition.
 
 ## Testing
 
-- RED first. `skills/github/tests/evals.test.ts`, two cases, run against
-  current SKILL.md:
-  - "routes the inline review through the gh cli reference" — fails: no
-    reference exists to read.
-  - "routes the inline review through mcp tools" — fails: the body names no
-    MCP tool.
-- GREEN after the split: the same prompts pass at full iterations.
-- `skill-reviewer` on the finished skill.
+- RED first. `skills/github/tests/evals.test.ts`, run against current
+  SKILL.md:
+  - "routes the inline review through the gh cli reference" — failed as
+    designed: no reference exists to read.
+  - "routes the inline review through mcp tools" — dropped: it passed at
+    RED because the model names the GitHub MCP tools without the body. An
+    eval that passes without the skill gates nothing.
+- GREEN after the split: the surviving case passes at full iterations.
+- `skill-reviewer` on the finished skill, gating the MCP route's spelling.
 
 ## Verification
 
