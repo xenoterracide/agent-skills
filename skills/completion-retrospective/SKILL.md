@@ -41,10 +41,9 @@ ticket just moved to done.
    named target become observations.
 4. Read open issues in `tracker.project` with one JQL statement:
    `project = <tracker.project> AND statusCategory != Done ORDER BY key ASC`.
-   Treat statuses other than `tracker.statuses.done` and
-   `tracker.statuses.dropped` as open. Treat a finding as a duplicate when an
-   open issue names the same target and the same change, whatever the wording
-   or count.
+   Treat issues whose status category is not Done as open. Treat a finding as a
+   duplicate when an open issue names the same target and the same change,
+   whatever the wording or count.
 
    Use the duplicate issue as the repeat target.
 

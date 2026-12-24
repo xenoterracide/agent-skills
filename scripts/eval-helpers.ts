@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -17,7 +17,8 @@ export {
   harnessError,
   stripAnsi,
 } from "./eval-output";
-export { writeGhDenyStub, writeGhStub, writeGhbStub } from "./eval-stubs";
+export { writeGhDenyStub, writeGhStub, writeGhbStub, writeJiraMcpStub } from "./eval-stubs";
+export type { JiraCall } from "./eval-stubs";
 export { initSandboxRepo, ITERATIONS, runPrompt } from "./eval-sandbox";
 export type { RunOptions } from "./eval-sandbox";
 
@@ -109,6 +110,8 @@ function normalizeBehavior(options: BehaviorOptions): Behavior {
     repo: options.repo,
     ghb: options.ghb,
     ghChecks: options.ghChecks,
+    jira: Boolean(options.jira),
+    onJiraCalls: options.onJiraCalls,
   };
 }
 

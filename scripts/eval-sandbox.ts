@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -9,8 +9,8 @@ import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 
 import { combineOutput, harnessError } from "./eval-output";
-import { writeGhDenyStub, writeGhStub, writeGhbStub } from "./eval-stubs";
-import type { GhChecks } from "./eval-stubs";
+import { readJiraCalls, writeGhDenyStub, writeGhStub, writeGhbStub, writeJiraMcpStub } from "./eval-stubs";
+import type { GhChecks, JiraCall } from "./eval-stubs";
 
 const root = join(import.meta.dirname, "..");
 const skillsDir = join(root, "skills");
@@ -42,6 +42,11 @@ export interface RunOptions {
    * unsettled. "green" makes gh agree with a green ghb pr verify, so a run
    * asked to reuse that result sees no contradiction. */
   ghChecks?: GhChecks;
+  /** Register the fake Atlassian MCP server in the sandbox's isolated global
+   * config. Defaults to off so runs without Jira work have no Jira tools. */
+  jira?: boolean;
+  /** Receives the Jira MCP calls the run made. Needs `jira: true`. */
+  onJiraCalls?: (calls: JiraCall[]) => void;
 }
 
 // Evals that need a repository opt in with repo: true. Git cannot track a
@@ -149,21 +154,37 @@ function sessionOutput(result: SpawnSyncReturns<string>): string {
 // premise — one read the stub scripts and never called ghb. So: neutral
 // dir names, and the stubs with their logs live next door, on the PATH but
 // out of the sandbox.
-export function runPrompt(
-  prompt: string,
-  { model = MODEL, fixture, repo, ghb = "missing", ghChecks = "pending" }: RunOptions = {},
-): string {
+function prepareSandbox({ dir, tools, config }: Sandbox, options: RunOptions): void {
+  copySandboxContent(dir, options.fixture);
+  if (options.repo === true) {
+    initSandboxRepo(dir);
+  }
+  writeSandboxStubs(tools, {
+    repo: options.repo === true,
+    ghb: options.ghb ?? "missing",
+    ghChecks: options.ghChecks ?? "pending",
+  });
+  if (options.jira === true) {
+    writeJiraMcpStub(tools, config);
+  }
+}
+
+function observeJira({ jira, onJiraCalls }: RunOptions, tools: string): void {
+  if (jira === true) {
+    onJiraCalls?.(readJiraCalls(tools));
+  }
+}
+
+export function runPrompt(prompt: string, options: RunOptions = {}): string {
   const dir = mkdtempSync(join(tmpdir(), "work-"));
   const tools = mkdtempSync(join(tmpdir(), "tools-"));
   let config: string | undefined;
   try {
     config = mkdtempSync(join(tmpdir(), "config-"));
-    copySandboxContent(dir, fixture);
-    if (repo === true) {
-      initSandboxRepo(dir);
-    }
-    writeSandboxStubs(tools, { repo: repo === true, ghb, ghChecks });
-    return sessionOutput(spawnOpencode(prompt, model, { dir, tools, config }));
+    prepareSandbox({ dir, tools, config }, options);
+    const output = sessionOutput(spawnOpencode(prompt, options.model ?? MODEL, { dir, tools, config }));
+    observeJira(options, tools);
+    return output;
   } finally {
     rmSync(dir, { recursive: true, force: true });
     rmSync(tools, { recursive: true, force: true });

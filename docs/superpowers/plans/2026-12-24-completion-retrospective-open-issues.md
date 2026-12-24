@@ -10,7 +10,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 **Goal:** Query open issues in one JQL call in `completion-retrospective` step 4.
 
-**Architecture:** Update step 4 of `skills/completion-retrospective/SKILL.md` to pass one `statusCategory != Done` JQL query. Pin step 4 with one content test in `scripts/skill-retrospective-content.test.ts`.
+**Architecture:** Update step 4 of `skills/completion-retrospective/SKILL.md` to pass one `statusCategory != Done` JQL query. Pin step 4 with one content test in `scripts/skill-retrospective-content.test.ts` and a behavior eval in `skills/completion-retrospective/tests/evals.test.ts` that observes Jira calls through a fake Atlassian MCP server.
 
 **Tech Stack:** Markdown skill, Vitest, pnpm.
 
@@ -23,8 +23,8 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 - Use JQL
   `project = <tracker.project> AND statusCategory != Done ORDER BY key ASC`.
 - Name no tracker status in the JQL.
-- Keep the duplicate check and the rule that treats statuses other than
-  `tracker.statuses.done` and `tracker.statuses.dropped` as open.
+- Keep the duplicate check. The query and the prose both define open issues by
+  the Done status category.
 - Markdown prose follows `hemingway`.
 
 ## Review Focus
@@ -65,6 +65,8 @@ it("queries open issues with one JQL statement", () => {
   const stepFour = text.slice(start, end);
   expect(stepFour).toContain("with one JQL statement");
   expect(stepFour).toContain("project = <tracker.project> AND statusCategory != Done ORDER BY key ASC");
+  expect(stepFour).toContain("Treat issues whose status category is not Done as open");
+  expect(stepFour).not.toContain("tracker.statuses.dropped");
 });
 ```
 
@@ -80,10 +82,9 @@ Replace lines 42-45 of `skills/completion-retrospective/SKILL.md` with:
 ```markdown
 4. Read open issues in `tracker.project` with one JQL statement:
    `project = <tracker.project> AND statusCategory != Done ORDER BY key ASC`.
-   Treat statuses other than `tracker.statuses.done` and
-   `tracker.statuses.dropped` as open. Treat a finding as a duplicate when an
-   open issue names the same target and the same change, whatever the wording
-   or count.
+   Treat issues whose status category is not Done as open. Treat a finding as a
+   duplicate when an open issue names the same target and the same change,
+   whatever the wording or count.
 ```
 
 - [ ] **Step 4: Run the test to verify it passes**
@@ -135,9 +136,40 @@ Expected: PASS with version `26.12.12`.
 Run: `pnpm check`
 Expected: PASS.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add .kimi-plugin/plugin.json package.json skills/index.json
 git commit -m "chore: bump version to 26.12.12"
 ```
+
+---
+
+### Task 3: Apply the PR review round
+
+**Files:**
+
+- Modify: `skills/completion-retrospective/SKILL.md`
+- Modify: `skills/completion-retrospective/tests/evals.test.ts`
+- Modify: `scripts/skill-retrospective-content.test.ts`
+- Modify: `scripts/eval-stubs.ts`, `scripts/eval-sandbox.ts`, `scripts/eval-helpers.ts`
+- Add: `scripts/eval-jira-mcp.mjs`
+- Modify: `scripts/eval-stubs.test.ts`, `scripts/eval-helpers.test.ts`
+
+**Interfaces:**
+
+- Consumes: PR #402 review — the prose and JQL disagree on "open"; the content
+  test does not observe agent behavior.
+- Produces: aligned Done-category prose and a fake Atlassian MCP server whose
+  call log the behavior eval checks.
+
+- [x] Align step 4 prose with `statusCategory != Done`; the content test pins
+      the phrase and rejects the old status-name list.
+- [x] Add the fake Atlassian MCP server, register it in the isolated OpenCode
+      config, and read its call log in `runPrompt`.
+- [x] Add the behavior eval that asserts one project JQL query with
+      `statusCategory != Done` per run.
+- [x] Cover the stub and observer with unit tests.
+- [x] Run the behavior eval RED against the old skill text (fails on two
+      unfiltered project JQL calls), then GREEN at full iterations (3 runs pass).
+- [x] Commit, push, settle checks, reply to both review threads.

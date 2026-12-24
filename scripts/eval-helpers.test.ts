@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -111,6 +111,18 @@ const forwardsRepoToRun = (): void => {
   expect(received?.repo).toBe(true);
 };
 
+const forwardsJiraObserverToRun = (): void => {
+  let received: RunOptions | undefined;
+  const capture = (_prompt: string, options?: RunOptions): string => {
+    received = options;
+    return '→ Skill "completion-retrospective"';
+  };
+  const onJiraCalls = (): void => undefined;
+  assertSkillBehavior("p", "completion-retrospective", { run: capture, iterations: 1, jira: true, onJiraCalls });
+  expect(received?.jira).toBe(true);
+  expect(received?.onJiraCalls).toBe(onJiraCalls);
+};
+
 const passesWithRegexPattern = (): void => {
   assertPass("java-creator", { run: runJavaCreator, reads: [/hibernate\.md$/] });
 };
@@ -150,6 +162,7 @@ const stillRequiresReads = (): void => {
 describe("assertSkillBehavior", () => {
   it("passes when the skill loads and the reference is read", passesOnLoadAndRead);
   it("forwards repo to run", forwardsRepoToRun);
+  it("forwards the Jira observer to run", forwardsJiraObserverToRun);
   it("passes with a RegExp read pattern", passesWithRegexPattern);
   it("fails when the reference is not read", failsWhenReferenceNotRead);
   it("fails when the skill does not load", failsWhenSkillNotLoaded);

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { writeGhDenyStub, writeGhStub, writeGhbStub } from "./eval-stubs";
+import { readJiraCalls, writeGhDenyStub, writeGhStub, writeGhbStub, writeJiraMcpStub } from "./eval-stubs";
 
 const answersPreflightAndLogs = (): void => {
   const dir = mkdtempSync(join(tmpdir(), "sandbox-gh-"));
@@ -100,4 +100,115 @@ const failsLikeAbsentBinary = (): void => {
 describe("writeGhbStub", () => {
   it("answers pr verify with the policy state and records argv", verifiesPolicyState);
   it("fails like an absent binary when missing", failsLikeAbsentBinary);
+});
+
+interface JsonRpcResponse {
+  id: number;
+  result?: {
+    tools?: { name: string }[];
+    content?: { text?: string }[];
+  };
+}
+
+interface IssueList {
+  data: {
+    issues: { key: string }[];
+  };
+}
+
+interface JiraServer {
+  command: string[];
+  environment: Record<string, string>;
+}
+
+const withJiraStub = (run: (tools: string, config: string) => void): void => {
+  const dir = mkdtempSync(join(tmpdir(), "sandbox-jira-"));
+  try {
+    const tools = join(dir, "tools");
+    const config = join(dir, "config");
+    writeJiraMcpStub(tools, config);
+    run(tools, config);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+const jiraServer = (config: string): JiraServer => {
+  const opencode = JSON.parse(readFileSync(join(config, "opencode", "opencode.json"), "utf8")) as {
+    mcp: { servers: { atlassian: JiraServer } };
+  };
+  return opencode.mcp.servers.atlassian;
+};
+
+const callJiraMcp = (config: string, requests: unknown[]): Map<number, JsonRpcResponse> => {
+  const server = jiraServer(config);
+  const result = spawnSync(server.command[0], server.command.slice(1), {
+    input: `${requests.map((request) => JSON.stringify(request)).join("\n")}\n`,
+    encoding: "utf8",
+    env: { ...process.env, ...server.environment },
+  });
+  expect(result.status).toBe(0);
+  const responses = result.stdout
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line) as JsonRpcResponse);
+  return new Map(responses.map((response) => [response.id, response]));
+};
+
+const rpc = (id: number, method: string, params?: unknown): unknown =>
+  params === undefined ? { jsonrpc: "2.0", id, method } : { jsonrpc: "2.0", id, method, params };
+
+const toolCall = (id: number, name: string, args: unknown): unknown => rpc(id, "tools/call", { name, arguments: args });
+
+const jiraIssueKeys = (responses: Map<number, JsonRpcResponse>, id: number): string[] => {
+  const text = responses.get(id)?.result?.content?.[0]?.text ?? "";
+  return (JSON.parse(text) as IssueList).data.issues.map((issue) => issue.key);
+};
+
+const answersJiraSearches = (): void => {
+  withJiraStub((tools, config) => {
+    const responses = callJiraMcp(config, [
+      rpc(1, "initialize", { protocolVersion: "2025-11-25" }),
+      rpc(2, "tools/list"),
+      toolCall(3, "searchJiraIssuesUsingJql", {
+        jql: "project = XTC AND statusCategory != Done ORDER BY key ASC",
+      }),
+      toolCall(4, "searchJiraIssuesUsingJql", { jql: "project = XTC ORDER BY key ASC" }),
+    ]);
+    expect(responses.get(2)?.result?.tools).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: "searchJiraIssuesUsingJql" })]),
+    );
+    expect(jiraIssueKeys(responses, 3)).toEqual(["XTC-77", "XTC-86"]);
+    expect(jiraIssueKeys(responses, 4)).toEqual(["XTC-77", "XTC-86", "XTC-999"]);
+    expect(readJiraCalls(tools)[0]).toEqual({
+      name: "searchJiraIssuesUsingJql",
+      arguments: { jql: "project = XTC AND statusCategory != Done ORDER BY key ASC" },
+    });
+  });
+};
+
+const createsJiraIssueAndFindsChildren = (): void => {
+  withJiraStub((tools, config) => {
+    const responses = callJiraMcp(config, [
+      toolCall(1, "createJiraIssue", {
+        fields: {
+          project: { key: "XTC" },
+          parent: { key: "XTC-86" },
+          summary: "Task",
+          description: "Desc",
+          labels: ["project:agent-skills"],
+        },
+      }),
+      toolCall(2, "searchJiraIssuesUsingJql", { jql: "parent = XTC-86 ORDER BY rank ASC" }),
+    ]);
+    const created = responses.get(1)?.result?.content?.[0]?.text ?? "";
+    expect((JSON.parse(created) as { data: { key: string } }).data.key).toBe("XTC-1000");
+    expect(jiraIssueKeys(responses, 2)).toEqual(["XTC-1000"]);
+    expect(readJiraCalls(tools).map((call) => call.name)).toEqual(["createJiraIssue", "searchJiraIssuesUsingJql"]);
+  });
+};
+
+describe("writeJiraMcpStub", () => {
+  it("answers Jira searches from fixture issues and records them", answersJiraSearches);
+  it("creates issues and finds them under their parent", createsJiraIssueAndFindsChildren);
 });

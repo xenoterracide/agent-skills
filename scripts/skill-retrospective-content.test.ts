@@ -98,4 +98,6 @@ it("queries open issues with one JQL statement", () => {
   const stepFour = text.slice(start, end);
   expect(stepFour).toContain("with one JQL statement");
   expect(stepFour).toContain("project = <tracker.project> AND statusCategory != Done ORDER BY key ASC");
+  expect(stepFour).toContain("Treat issues whose status category is not Done as open");
+  expect(stepFour).not.toContain("tracker.statuses.dropped");
 });
