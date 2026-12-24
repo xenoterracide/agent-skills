@@ -54,7 +54,7 @@
     {
       "name": "github",
       "version": "26.12.12",
-      "files": ["SKILL.md"]
+      "files": ["SKILL.md", "references/gh-cli.md"]
     },
     {
       "name": "gradle-creator",

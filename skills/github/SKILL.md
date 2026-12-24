@@ -14,8 +14,7 @@ mechanics (which are platform-agnostic), use the `git-workflow` skill instead.
 ## Tool Priority
 
 1. **Prefer MCP tools** - Use GitHub MCP tools when available (e.g., `pull_request_read`, `issue_write`)
-2. **Fall back to GitHub CLI** - Use `gh` command when MCP tools are unavailable
-3. **Disable pagination** - Use `GH_PAGER=cat` with CLI commands
+2. **No MCP tools?** Read `references/gh-cli.md` before running any gh command. The reference also carries the GraphQL queries REST does not cover.
 
 ## Why MCP Over CLI
 
@@ -26,96 +25,36 @@ mechanics (which are platform-agnostic), use the `git-workflow` skill instead.
 
 ## Create a PR Review with Inline Comments
 
-One review carries every anchored finding.
+One review carries every anchored finding. The anchoring rules bind both
+routes; MCP comments take the same `path`, `line`, and `side`.
 
-1. Read the head SHA: `gh pr view <n> --json headRefOid --jq .headRefOid`.
-2. POST the review with its JSON body on stdin:
+With MCP tools:
 
-```bash
-gh api --method POST "repos/{owner}/{repo}/pulls/<n>/reviews" \
-  --input - --jq .html_url <<'EOF'
-{
-  "commit_id": "<head SHA>",
-  "event": "REQUEST_CHANGES",
-  "body": "Not on the diff:\n\n- `src/app.sh:8` ...",
-  "comments": [
-    {
-      "path": "src/app.sh",
-      "line": 12,
-      "side": "RIGHT",
-      "body": "**Important:** ..."
-    }
-  ]
-}
-EOF
-```
+1. `pull_request_review_write`, method `create`: a pending review. Pass
+   `commitID`, the head SHA; `pull_request_read` returns it. Omit `event` —
+   providing it submits the review at once. Omit `body` — a pending create
+   drops it.
+2. `add_comment_to_pending_review`: one call per finding — `subjectType:
+"LINE"`, `path`, `line`, `side`, `body`.
+3. `pull_request_review_write`, method `submit_pending`, with `event` and
+   `body`. `event` is `REQUEST_CHANGES` or `COMMENT`; never approve. `body`
+   carries findings not on the diff, under "Not on the diff".
 
-The command prints the review URL. Report it.
+Without MCP tools, `references/gh-cli.md` holds the commands: the head-SHA
+read, the review POST, the bot-dedup query.
 
-- `event` is `REQUEST_CHANGES`, `COMMENT`, or `APPROVE`. Never approve.
 - `side` picks the file: `RIGHT` for an added or unchanged line, `LEFT` for a
   deletion.
-- `line` counts the file `side` picks. `RIGHT` counts the file at `commit_id`;
-  `LEFT` counts the base file.
-- A multi-line range starts at `start_line`. `start_side` is required with it
-  and matches the side. Omitting it returns 422.
-- A line outside the diff returns 422 and posts nothing. Remove that comment,
-  move its text to `body` under `Not on the diff`, and repost.
-- Skip a finding the bot already posted at the same path and line:
-
-```bash
-gh api --paginate "repos/{owner}/{repo}/pulls/<n>/comments" \
-  --jq '.[] | select(.user.login == "<bot login>" and .line != null)
-        | "\(.path):\(.line) \(.body)"'
-```
-
-With MCP tools: create a pending review, add each comment, then submit it
-with the event.
-
-## GraphQL via CLI
-
-When MCP tools are unavailable, use `gh api graphql` for operations not covered by REST API:
-
-### Query Review Threads
-
-```bash
-gh api graphql -f query='
-query {
-  repository(owner: "OWNER", name: "REPO") {
-    pullRequest(number: N) {
-      reviewThreads(first: 100) {
-        nodes {
-          id
-          isResolved
-          comments(first: 1) {
-            nodes {
-              id
-              body
-              author { login }
-            }
-          }
-        }
-      }
-    }
-  }
-}' --jq '.data.repository.pullRequest.reviewThreads.nodes | map(select(.isResolved == false))'
-```
-
-### Reply to Review Thread
-
-```bash
-gh api graphql -f query='
-mutation {
-  addPullRequestReviewThreadReply(
-    input: {
-      pullRequestReviewThreadId: "THREAD_ID"
-      body: "Fixed in commit SHA"
-    }
-  ) {
-    comment { id }
-  }
-}'
-```
+- `line` counts the file `side` picks. `RIGHT` counts the file at the reviewed
+  commit; `LEFT` counts the base file.
+- A multi-line range starts at `start_line` — `startLine` in MCP — and needs
+  `start_side` (`startSide` in MCP), matching the side. Omitting it returns 422.
+- A line outside the diff returns 422. CLI: the whole POST fails — remove the
+  comment, move its text to `body` under `Not on the diff`, repost. MCP: the
+  failed call adds nothing — move only its text to the submission `body`,
+  then submit; earlier comments stay pending.
+- Skip a finding the bot already posted at the same path and line. List prior
+  comments with `pull_request_read`, method `get_review_comments`.
 
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing

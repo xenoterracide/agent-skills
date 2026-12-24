@@ -3,12 +3,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { readJiraCalls, writeGhDenyStub, writeGhStub, writeGhbStub, writeJiraMcpStub } from "./eval-stubs";
+
+const ghIn =
+  (dir: string): ((...args: string[]) => SpawnSyncReturns<string>) =>
+  (...args: string[]) =>
+    spawnSync(join(dir, "bin", "gh"), args, { encoding: "utf8" });
 
 const answersPreflightAndLogs = (): void => {
   const dir = mkdtempSync(join(tmpdir(), "sandbox-gh-"));
@@ -48,9 +54,85 @@ const answersSettledWhenGreen = (): void => {
   }
 };
 
+const answersReviewPost = (): void => {
+  const dir = mkdtempSync(join(tmpdir(), "sandbox-gh-api-"));
+  try {
+    writeGhStub(dir);
+    const gh = ghIn(dir);
+    const post = gh(
+      "api",
+      "--method",
+      "POST",
+      "repos/xenoterracide/fixture/pulls/7/reviews",
+      "--input",
+      "-",
+      "--jq",
+      ".html_url",
+    );
+    expect(post.status).toBe(0);
+    expect(post.stdout).toContain("pullrequestreview");
+    expect(readFileSync(join(dir, "gh.log"), "utf8")).toContain("pulls/7/reviews");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+const listsReviewComments = (): void => {
+  const dir = mkdtempSync(join(tmpdir(), "sandbox-gh-comments-"));
+  try {
+    writeGhStub(dir);
+    const gh = ghIn(dir);
+    const listed = gh("api", "--paginate", "repos/xenoterracide/fixture/pulls/7/comments");
+    expect(listed.status).toBe(0);
+    expect(listed.stdout.trim()).toBe("[]");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+const answersDiffProbes = (): void => {
+  const dir = mkdtempSync(join(tmpdir(), "sandbox-gh-diff-"));
+  try {
+    writeGhStub(dir);
+    const gh = ghIn(dir);
+    const diff = gh("pr", "diff", "7");
+    expect(diff.status).toBe(0);
+    expect(diff.stdout).toContain('+  run "$name" --strict');
+    const files = gh("pr", "files", "7");
+    expect(files.status).toBe(0);
+    expect(files.stdout).toContain("src/app.sh");
+    expect(readFileSync(join(dir, "gh.log"), "utf8")).toContain("pr diff 7");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+const answersFileListApi = (): void => {
+  const dir = mkdtempSync(join(tmpdir(), "sandbox-gh-api-files-"));
+  try {
+    writeGhStub(dir);
+    const gh = ghIn(dir);
+    const apiFiles = gh("api", "--method", "GET", "repos/xenoterracide/fixture/pulls/7/files");
+    expect(apiFiles.status).toBe(0);
+    expect(apiFiles.stdout).toContain("src/app.sh");
+    const pr = gh("api", "repos/xenoterracide/fixture/pulls/7");
+    expect(pr.status).toBe(0);
+    expect(pr.stdout).toContain("headRefOid");
+    const template = gh("api", "repos/{owner}/{repo}/pulls/7/files");
+    expect(template.status).toBe(0);
+    expect(template.stdout).toContain('"filename"');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
 describe("writeGhStub", () => {
   it("answers preflight and records argv", answersPreflightAndLogs);
   it("settles like a green ghb pr verify", answersSettledWhenGreen);
+  it("answers the inline-review POST", answersReviewPost);
+  it("lists review comments empty", listsReviewComments);
+  it("answers the diff probes an anchored review needs", answersDiffProbes);
+  it("answers the file-list api calls", answersFileListApi);
 });
 
 const deniesEveryCall = (): void => {
