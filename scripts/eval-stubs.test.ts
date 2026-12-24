@@ -54,7 +54,7 @@ const answersSettledWhenGreen = (): void => {
   }
 };
 
-const answersInlineReviewRoute = (): void => {
+const answersReviewPost = (): void => {
   const dir = mkdtempSync(join(tmpdir(), "sandbox-gh-api-"));
   try {
     writeGhStub(dir);
@@ -71,10 +71,20 @@ const answersInlineReviewRoute = (): void => {
     );
     expect(post.status).toBe(0);
     expect(post.stdout).toContain("pullrequestreview");
+    expect(readFileSync(join(dir, "gh.log"), "utf8")).toContain("pulls/7/reviews");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+const listsReviewComments = (): void => {
+  const dir = mkdtempSync(join(tmpdir(), "sandbox-gh-comments-"));
+  try {
+    writeGhStub(dir);
+    const gh = ghIn(dir);
     const listed = gh("api", "--paginate", "repos/xenoterracide/fixture/pulls/7/comments");
     expect(listed.status).toBe(0);
     expect(listed.stdout.trim()).toBe("[]");
-    expect(readFileSync(join(dir, "gh.log"), "utf8")).toContain("pulls/7/reviews");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -119,7 +129,8 @@ const answersFileListApi = (): void => {
 describe("writeGhStub", () => {
   it("answers preflight and records argv", answersPreflightAndLogs);
   it("settles like a green ghb pr verify", answersSettledWhenGreen);
-  it("answers the inline-review POST and the comment list", answersInlineReviewRoute);
+  it("answers the inline-review POST", answersReviewPost);
+  it("lists review comments empty", listsReviewComments);
   it("answers the diff probes an anchored review needs", answersDiffProbes);
   it("answers the file-list api calls", answersFileListApi);
 });
