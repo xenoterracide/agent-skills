@@ -6,8 +6,8 @@ SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial
 
 # Workflow Push Rejection
 
-An AI agent's token usually lacks the `workflow` scope, so a push whose commits
-**create or modify** a file under `.github/workflows/` is rejected:
+An AI agent's token may lack the `workflow` scope. A push whose commits
+**create or modify** a file under `.github/workflows/` is then rejected:
 
 ```text
 ! [remote rejected] <branch> -> <branch> (refusing to allow an OAuth App to create or update workflow `.github/workflows/...` without `workflow` scope)
@@ -37,9 +37,9 @@ rules.
 
 ## When it is genuinely a workflow edit
 
-If an up-to-date base still hits the rejection, you really are creating or
-modifying a workflow file. The agent's token lacks the `workflow` scope, so a
-**human must make the change**. When planning, mark workflow-file edits as
+If a push on an up-to-date base still gets this rejection, the token lacks the
+`workflow` scope. Re-authenticate with a token that has it, or hand the change
+to a **human**. When planning without that scope, mark workflow-file edits as
 human-required tasks and structure the work so agent-managed steps proceed
 independently. Only files under `.github/workflows/` are restricted; YAML files
 elsewhere are not.
