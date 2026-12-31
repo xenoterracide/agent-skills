@@ -141,14 +141,6 @@ Local state may be stale, and other sessions may share the checkout — the
 operator merges PRs, switches branches, and edits files outside any one
 session. Verify branch, PR, and file state before acting on it.
 
-## GitHub Workflow Scope
-
-An agent token usually lacks the `workflow` scope and cannot push changes
-under `.github/workflows/`. A push rejected for workflow scope is usually a
-stale base, not an intentional edit — see the `git-workflow` skill
-(`references/workflow-push-rejection.md`). Mark genuine workflow-file edits
-as human-required tasks.
-
 <!--
 SPDX-FileCopyrightText: 2026 Caleb Cushing
 
