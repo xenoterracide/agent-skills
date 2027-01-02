@@ -1,6 +1,10 @@
 {
+<<<<<<< before updating
   "name": "@xenoterracide/agents",
   "version": "26.12.14",
+=======
+  "name": "agent-skills",
+>>>>>>> after updating
   "packageManager": "pnpm@12.31.0",
   "private": true,
   "type": "module",
@@ -30,6 +34,7 @@
   },
   "scripts": {
     "contribute": "sh .config/git/hooks/heal.sh",
+<<<<<<< before updating
     "evals": "vitest run",
     "typecheck": "tsc --noEmit",
     "check": "pnpm typecheck && pnpm lint:eslint && pnpm skills:check && pnpm test",
@@ -37,6 +42,10 @@
     "lint:eslint": "eslint .",
     "lint:prettier": "prettier --ignore-unknown --cache --check '**'",
     "lint:reuse": "pnpm reuse lint --quiet",
+=======
+    "lint:prettier": "prettier --ignore-unknown --cache --check --log-level warn '**'",
+    "lint:reuse": "pnpm reuse lint --quiet || pnpm reuse lint --lines",
+>>>>>>> after updating
     "lint:shellcheck": "git ls-files -z -- '*.sh' '.envrc' ':(glob)**/git/hooks/*' | xargs -0 shellcheck",
     "reuse": "uv run --frozen --group dev reuse",
     "skills:catalog": "node scripts/generate-skill-catalog.mjs",
